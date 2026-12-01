@@ -5,7 +5,7 @@ import hashlib, json
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
-files = ["./", "index.html", "app.js", "manifest.webmanifest"]
+files = ["./", "index.html", "counter.html", "phrases.html", "app.js", "manifest.webmanifest"]
 for d in ["content", "audio", "pics", "icons"]:
     files += sorted(str(p.relative_to(root)) for p in (root / d).rglob("*") if p.is_file() and not p.name.startswith("."))
 h = hashlib.sha256(Path(__file__).read_bytes())
@@ -40,14 +40,16 @@ self.addEventListener("fetch", e => {{
   // App code (page, scripts, small data): network first so updates show up immediately; cache when offline.
   const p = url.pathname;
   const fresh = req.mode === "navigate" || /[.](html|js|webmanifest)$/.test(p) || /content[/](?!dict)[^/]+[.]json$/.test(p);
+  // Pages: counter.html is cached under its own name; every other page falls back to index.html.
+  const nav = req.mode === "navigate", m = p.match(/(counter|phrases)[.]html$/), navKey = m ? m[0] : "index.html";
   e.respondWith((async () => {{
     const c = await caches.open(CACHE);
     if (fresh) {{
       try {{
         const r = await fetch(req, {{ cache: "no-cache" }});
-        if (r.ok) {{ c.put(req.mode === "navigate" ? "index.html" : req, r.clone()); return r; }}
+        if (r.ok) {{ c.put(nav ? navKey : req, r.clone()); return r; }}
       }} catch (err) {{ }}
-      return (await c.match(req.mode === "navigate" ? "index.html" : req, {{ ignoreSearch: true }})) || (await c.match("index.html")) || Response.error();
+      return (await c.match(nav ? navKey : req, {{ ignoreSearch: true }})) || (await c.match("index.html")) || Response.error();
     }}
     // Audio, pictures, dictionary: cache first (big, rarely change).
     const hit = await c.match(req, {{ ignoreSearch: true }});

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F6B5E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>词句 · HSK Trainer</title>
+<style>
+/* Phrase bank for HSK 5 writing: chunks grouped by the 5-hook skeletons, with a flashcard drill. */
+:root {
+  --paper: #F4F6F5; --surface: #FFFFFF; --ink: #1C2623; --muted: #5E6B67; --line: #D5DDDA;
+  --jade: #2F6B5E; --jade-soft: #E1EDE9; --seal: #B0362B; --amber: #A86A12;
+  --display: "Songti SC", "STSong", "Noto Serif SC", serif;
+  --body: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #121816; --surface: #1A2220; --ink: #E6ECEA; --muted: #9AA8A3; --line: #2E3A37;
+    --jade: #6FB8A4; --jade-soft: #20332E; --seal: #E4675A; --amber: #E0A44A; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); line-height: 1.55; -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 720px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px 60px; display: grid; gap: 14px; }
+header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+header h1 { font-family: var(--display); font-size: 1.3rem; margin: 0; }
+header p { margin: 0; color: var(--muted); font-size: .85rem; flex-basis: 100%; }
+.back { font-size: .9rem; color: var(--jade); text-decoration: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pill, .btn { font: inherit; cursor: pointer; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: .92rem; }
+.pill[aria-pressed="true"] { background: var(--jade); border-color: var(--jade); color: var(--surface); }
+.btn.big { border-radius: 12px; padding: 14px; font-size: 1rem; flex: 1; }
+.btn.know { border-color: var(--jade); color: var(--jade); }
+.btn.again { border-color: var(--seal); color: var(--seal); }
+:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+.muted { color: var(--muted); font-size: .85rem; }
+.group { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.group h2 { margin: 0; padding: 12px 14px 4px; font-family: var(--display); font-size: 1.1rem; }
+.group .gsub { padding: 0 14px 8px; color: var(--muted); font-size: .82rem; }
+.item { border-top: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; cursor: pointer; }
+.item .zh { font-size: 1.12rem; }
+.item .py { color: var(--jade); font-size: .85rem; }
+.item .en { color: var(--muted); font-size: .85rem; }
+.item .ex { grid-column: 1 / -1; font-size: .95rem; padding: 6px 0 2px 10px; border-left: 2px solid var(--jade-soft); margin-top: 4px; }
+.item.known .zh::after { content: " ✓"; color: var(--jade); font-size: .8rem; }
+.say { font: inherit; background: none; border: 0; color: var(--jade); font-size: 1.1rem; cursor: pointer; padding: 0 4px; align-self: start; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 18px; display: grid; gap: 12px; min-height: 260px; align-content: start; text-align: center; }
+.card .q { font-size: 1.25rem; }
+.card .tag { color: var(--muted); font-size: .8rem; }
+.card .a { font-size: 1.5rem; font-family: var(--display); }
+.card .py { color: var(--jade); }
+.card .ex { font-size: 1rem; color: var(--ink); text-align: left; border-left: 2px solid var(--jade-soft); padding-left: 10px; }
+.prog { color: var(--muted); font-size: .85rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="./#today">← Trainer</a>
+    <h1>词句 Phrase bank</h1>
+    <a class="back" href="counter.html">字数 Counter →</a>
+    <p>Chunks to drop into each hook of your essay and picture story. Tap a phrase for an example sentence.</p>
+  </header>
+
+  <div class="row" id="tabs" role="group" aria-label="Section">
+    <button class="pill" data-tab="essay">议论文 Essay</button>
+    <button class="pill" data-tab="story">看图 Story</button>
+    <button class="pill" data-tab="topic">话题词 Topic words</button>
+  </div>
+  <div class="row">
+    <button class="pill" id="modeList">List</button>
+    <button class="pill" id="modeDrill">Drill (English → Chinese)</button>
+    <span class="muted" id="knownCount"></span>
+  </div>
+
+  <div id="list"></div>
+
+  <div id="drill" hidden>
+    <div class="row"><label class="muted"><input type="checkbox" id="onlyNew" checked> Only phrases I haven't marked 知道</label></div>
+    <div class="card" id="card"></div>
+    <div class="row" id="drillBtns"></div>
+    <div class="prog" id="prog"></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+
+let DATA = [], tab = ls.get("ph-tab", "essay"), mode = ls.get("ph-mode", "list");
+let known = new Set(ls.get("ph-known", []));
+let deck = [], pos = 0, shown = false;
+
+const id = it => it.zh;
+function items(t) { return DATA.filter(g => g.tab === t).flatMap(g => g.items.map(it => ({ ...it, group: g.title }))); }
+
+function say(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/……/g, "，"));
+  u.lang = "zh-CN"; u.rate = 0.85;
+  const v = speechSynthesis.getVoices().find(v => /zh[-_]CN/i.test(v.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+function renderTabs() {
+  document.querySelectorAll("#tabs .pill").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === tab));
+  $("#modeList").setAttribute("aria-pressed", mode === "list");
+  $("#modeDrill").setAttribute("aria-pressed", mode === "drill");
+  const all = items(tab), k = all.filter(it => known.has(id(it))).length;
+  $("#knownCount").textContent = `知道 ${k} / ${all.length}`;
+}
+
+function renderList() {
+  $("#list").innerHTML = DATA.filter(g => g.tab === tab).map(g => `
+    <section class="group"><h2>${esc(g.title)}</h2><div class="gsub">${esc(g.en)}</div>
+    ${g.items.map(it => `<div class="item${known.has(id(it)) ? " known" : ""}" data-zh="${esc(it.zh)}">
+      <div><div class="zh">${esc(it.zh)}</div><div class="py">${esc(it.py)}</div><div class="en">${esc(it.en)}</div></div>
+      <button class="say" data-say="${esc(it.ex)}" aria-label="Play example">🔊</button>
+      <div class="ex" hidden>${esc(it.ex)}</div></div>`).join("")}
+    </section>`).join("");
+}
+
+function newDeck() {
+  let all = items(tab);
+  if ($("#onlyNew").checked) all = all.filter(it => !known.has(id(it)));
+  deck = all.sort(() => Math.random() - 0.5); pos = 0; shown = false; renderCard();
+}
+
+function renderCard() {
+  const c = $("#card"), b = $("#drillBtns");
+  if (!deck.length || pos >= deck.length) {
+    c.innerHTML = `<div class="q">${deck.length ? "Round done 🎉" : "You've marked every phrase here 知道."}</div><div class="tag">${deck.length ? "Again marks come back next round." : "Untick the box above to review them all."}</div>`;
+    b.innerHTML = `<button class="btn big" id="restart">New round</button>`;
+    $("#prog").textContent = ""; return;
+  }
+  const it = deck[pos];
+  c.innerHTML = `<div class="tag">${esc(it.group)}</div><div class="q">${esc(it.en)}</div>
+    ${shown ? `<div class="a">${esc(it.zh)}</div><div class="py">${esc(it.py)}</div><div class="ex">${esc(it.ex)} <button class="say" data-say="${esc(it.ex)}" aria-label="Play">🔊</button></div>`
+      : `<div class="tag">Say it out loud (or in your head), then tap Show.</div>`}`;
+  b.innerHTML = shown
+    ? `<button class="btn big again" id="again">再来 Again</button><button class="btn big know" id="know">知道 Know it</button>`
+    : `<button class="btn big" id="show">Show</button>`;
+  $("#prog").textContent = `${pos + 1} / ${deck.length}`;
+}
+
+function render() {
+  renderTabs();
+  $("#list").hidden = mode !== "list"; $("#drill").hidden = mode !== "drill";
+  if (mode === "list") renderList(); else newDeck();
+}
+
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (t.closest("[data-say]")) { e.stopPropagation(); say(t.closest("[data-say]").dataset.say); return; }
+  if (t.dataset.tab) { tab = t.dataset.tab; ls.set("ph-tab", tab); render(); return; }
+  if (t.id === "modeList" || t.id === "modeDrill") { mode = t.id === "modeList" ? "list" : "drill"; ls.set("ph-mode", mode); render(); return; }
+  if (t.id === "show") { shown = true; renderCard(); return; }
+  if (t.id === "know" || t.id === "again") {
+    const it = deck[pos];
+    if (t.id === "know") known.add(id(it)); else { known.delete(id(it)); deck.push(it); }
+    ls.set("ph-known", [...known]); pos++; shown = false; renderTabs(); renderCard(); return;
+  }
+  if (t.id === "restart") { newDeck(); return; }
+  const item = t.closest(".item");
+  if (item) { const ex = item.querySelector(".ex"); ex.hidden = !ex.hidden; }
+});
+$("#onlyNew").addEventListener("change", newDeck);
+
+fetch("content/phrases.json").then(r => r.json()).then(d => { DATA = d.groups; render(); })
+  .catch(() => { $("#list").innerHTML = `<p class="muted">Couldn't load the phrase bank. Open the trainer once while online.</p>`; });
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

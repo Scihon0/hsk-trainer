@@ -1,0 +1,782 @@
+{
+ "groups": [
+  {
+   "key": "e1",
+   "tab": "essay",
+   "title": "看法 · 开头",
+   "en": "Opening: state both views, then yours",
+   "items": [
+    {
+     "zh": "关于……，人们的看法不一样",
+     "py": "guānyú……, rénmen de kànfǎ bù yíyàng",
+     "en": "People have different views on …",
+     "ex": "关于大学生该不该打工，人们的看法不一样。"
+    },
+    {
+     "zh": "有人认为……；也有人认为……",
+     "py": "yǒu rén rènwéi……; yě yǒu rén rènwéi……",
+     "en": "Some think …; others think …",
+     "ex": "有人认为住宿舍更方便；也有人认为租房更自由。"
+    },
+    {
+     "zh": "我更赞成第一种看法",
+     "py": "wǒ gèng zànchéng dì-yī zhǒng kànfǎ",
+     "en": "I agree more with the first view",
+     "ex": "两种看法都有道理，但我更赞成第一种看法。"
+    },
+    {
+     "zh": "在我看来",
+     "py": "zài wǒ kànlái",
+     "en": "In my view",
+     "ex": "在我看来，兴趣是最好的老师。"
+    },
+    {
+     "zh": "随着社会的发展",
+     "py": "suízhe shèhuì de fāzhǎn",
+     "en": "As society develops",
+     "ex": "随着社会的发展，网上购物越来越普遍。"
+    },
+    {
+     "zh": "越来越多的人……",
+     "py": "yuè lái yuè duō de rén……",
+     "en": "More and more people …",
+     "ex": "越来越多的年轻人选择在网上学习。"
+    },
+    {
+     "zh": "这个问题引起了很多人的关注",
+     "py": "zhège wèntí yǐnqǐle hěn duō rén de guānzhù",
+     "en": "This issue has drawn a lot of attention",
+     "ex": "孩子玩手机的问题引起了很多人的关注。"
+    }
+   ]
+  },
+  {
+   "key": "e2",
+   "tab": "essay",
+   "title": "首先 · 其次 · 理由",
+   "en": "Reasons and support",
+   "items": [
+    {
+     "zh": "首先……其次……再说……",
+     "py": "shǒuxiān…… qícì…… zàishuō……",
+     "en": "First … second … besides …",
+     "ex": "首先，它很方便；其次，它很便宜；再说，它还能节省时间。"
+    },
+    {
+     "zh": "拿我自己来说",
+     "py": "ná wǒ zìjǐ lái shuō",
+     "en": "Take myself as an example",
+     "ex": "拿我自己来说，我每天都看中文电视剧。"
+    },
+    {
+     "zh": "比如",
+     "py": "bǐrú",
+     "en": "For example",
+     "ex": "很多爱好对学习有帮助，比如看书和听音乐。"
+    },
+    {
+     "zh": "俗话说：“……”",
+     "py": "súhuà shuō: “……”",
+     "en": "As the saying goes, “…”",
+     "ex": "俗话说：“兴趣是最好的老师。”"
+    },
+    {
+     "zh": "不仅……而且……",
+     "py": "bùjǐn…… érqiě……",
+     "en": "Not only … but also …",
+     "ex": "打工不仅能挣钱，而且能积累经验。"
+    },
+    {
+     "zh": "对……有好处",
+     "py": "duì…… yǒu hǎochù",
+     "en": "Is good for …",
+     "ex": "每天锻炼对身体有好处。"
+    },
+    {
+     "zh": "有利于……",
+     "py": "yǒulì yú……",
+     "en": "Helps / is beneficial to …",
+     "ex": "住在学校有利于学生专心学习。"
+    },
+    {
+     "zh": "从长远来看",
+     "py": "cóng chángyuǎn lái kàn",
+     "en": "In the long run",
+     "ex": "从长远来看，这种能力比成绩更重要。"
+    },
+    {
+     "zh": "一方面……另一方面……",
+     "py": "yì fāngmiàn…… lìng yì fāngmiàn……",
+     "en": "On one hand … on the other …",
+     "ex": "一方面能挣钱，另一方面能了解社会。"
+    },
+    {
+     "zh": "如果……就……",
+     "py": "rúguǒ…… jiù……",
+     "en": "If … then …",
+     "ex": "如果住在外面，每天就要在路上花一个小时。"
+    },
+    {
+     "zh": "只有……才……",
+     "py": "zhǐyǒu…… cái……",
+     "en": "Only if … then …",
+     "ex": "只有多练习，才能写好作文。"
+    },
+    {
+     "zh": "正是因为……",
+     "py": "zhèng shì yīnwèi……",
+     "en": "It is precisely because …",
+     "ex": "正是因为这份兴趣，我的中文进步得很快。"
+    },
+    {
+     "zh": "也就是说",
+     "py": "yě jiù shì shuō",
+     "en": "That is to say",
+     "ex": "规定是为了安全，也就是说，是为学生好。"
+    },
+    {
+     "zh": "这样一来",
+     "py": "zhèyàng yì lái",
+     "en": "This way / as a result",
+     "ex": "这样一来，学生就不会迟到了。"
+    }
+   ]
+  },
+  {
+   "key": "e3",
+   "tab": "essay",
+   "title": "当然 · 让步",
+   "en": "The other side, then your reply",
+   "items": [
+    {
+     "zh": "当然，……也有一定的道理",
+     "py": "dāngrán, …… yě yǒu yídìng de dàolǐ",
+     "en": "Of course, … also makes some sense",
+     "ex": "当然，有人担心影响学习，这种担心也有一定的道理。"
+    },
+    {
+     "zh": "但是，……",
+     "py": "dànshì, ……",
+     "en": "But …",
+     "ex": "但是，只要安排好时间，就不会有问题。"
+    },
+    {
+     "zh": "虽然……，但是……",
+     "py": "suīrán……, dànshì……",
+     "en": "Although …, …",
+     "ex": "虽然宿舍的规定很严格，但是很安全。"
+    },
+    {
+     "zh": "只要……就……",
+     "py": "zhǐyào…… jiù……",
+     "en": "As long as … then …",
+     "ex": "只要不影响学习，打工就是一件好事。"
+    },
+    {
+     "zh": "关键在于……",
+     "py": "guānjiàn zàiyú……",
+     "en": "The key lies in …",
+     "ex": "关键在于怎么使用手机。"
+    },
+    {
+     "zh": "并不是一件坏事",
+     "py": "bìng bú shì yí jiàn huàishì",
+     "en": "Is not a bad thing at all",
+     "ex": "失败并不是一件坏事。"
+    },
+    {
+     "zh": "凡事都有两面性",
+     "py": "fánshì dōu yǒu liǎngmiànxìng",
+     "en": "Everything has two sides",
+     "ex": "凡事都有两面性，网络也是这样。"
+    }
+   ]
+  },
+  {
+   "key": "e4",
+   "tab": "essay",
+   "title": "总之 · 结尾",
+   "en": "Conclusion: repeat your view",
+   "items": [
+    {
+     "zh": "总之，……",
+     "py": "zǒngzhī, ……",
+     "en": "In short, …",
+     "ex": "总之，住宿舍对学生有很大的帮助。"
+    },
+    {
+     "zh": "由此可见",
+     "py": "yóucǐ kějiàn",
+     "en": "From this we can see",
+     "ex": "由此可见，兴趣对学习非常重要。"
+    },
+    {
+     "zh": "所以我认为……",
+     "py": "suǒyǐ wǒ rènwéi……",
+     "en": "So I think …",
+     "ex": "所以我认为，大学生应该住在学校宿舍。"
+    },
+    {
+     "zh": "在不影响……的前提下",
+     "py": "zài bù yǐngxiǎng…… de qiántí xià",
+     "en": "On condition that it doesn't affect …",
+     "ex": "大学生可以在不影响学习的前提下打工。"
+    },
+    {
+     "zh": "发挥出最大的潜力",
+     "py": "fāhuī chū zuì dà de qiánlì",
+     "en": "Reach one's full potential",
+     "ex": "好的老师能让学生发挥出最大的潜力。"
+    }
+   ]
+  },
+  {
+   "key": "t1",
+   "tab": "topic",
+   "title": "学习 · 教育",
+   "en": "Study and education",
+   "items": [
+    {
+     "zh": "培养……能力",
+     "py": "péiyǎng…… nénglì",
+     "en": "Develop the ability to …",
+     "ex": "这门课能培养学生的自主学习能力。"
+    },
+    {
+     "zh": "激发兴趣",
+     "py": "jīfā xìngqù",
+     "en": "Spark interest",
+     "ex": "好的老师能激发学生的学习兴趣。"
+    },
+    {
+     "zh": "全面发展",
+     "py": "quánmiàn fāzhǎn",
+     "en": "All-round development",
+     "ex": "学校应该重视学生的全面发展。"
+    },
+    {
+     "zh": "学习压力",
+     "py": "xuéxí yālì",
+     "en": "Study pressure",
+     "ex": "现在的学生学习压力很大。"
+    },
+    {
+     "zh": "专心",
+     "py": "zhuānxīn",
+     "en": "Concentrate, focused",
+     "ex": "在宿舍里学生可以专心学习。"
+    },
+    {
+     "zh": "出勤率",
+     "py": "chūqínlǜ",
+     "en": "Attendance rate",
+     "ex": "住宿舍能提高学生的出勤率。"
+    },
+    {
+     "zh": "养成良好的习惯",
+     "py": "yǎngchéng liánghǎo de xíguàn",
+     "en": "Form good habits",
+     "ex": "从小就要养成良好的习惯。"
+    },
+    {
+     "zh": "独立",
+     "py": "dúlì",
+     "en": "Independent",
+     "ex": "在外面租房能让学生更独立。"
+    },
+    {
+     "zh": "准时",
+     "py": "zhǔnshí",
+     "en": "On time",
+     "ex": "住在学校，学生能准时上课。"
+    },
+    {
+     "zh": "成绩",
+     "py": "chéngjì",
+     "en": "Grades, results",
+     "ex": "打工太多会影响成绩。"
+    }
+   ]
+  },
+  {
+   "key": "t2",
+   "tab": "topic",
+   "title": "工作 · 社会",
+   "en": "Work and society",
+   "items": [
+    {
+     "zh": "积累经验",
+     "py": "jīlěi jīngyàn",
+     "en": "Gain experience",
+     "ex": "打工能让学生积累工作经验。"
+    },
+    {
+     "zh": "宝贵的经验",
+     "py": "bǎoguì de jīngyàn",
+     "en": "Valuable experience",
+     "ex": "这是一次宝贵的经验。"
+    },
+    {
+     "zh": "适应社会",
+     "py": "shìyìng shèhuì",
+     "en": "Adapt to society",
+     "ex": "早点打工，以后能更快地适应社会。"
+    },
+    {
+     "zh": "竞争",
+     "py": "jìngzhēng",
+     "en": "Competition",
+     "ex": "现在找工作的竞争很激烈。"
+    },
+    {
+     "zh": "人际关系",
+     "py": "rénjì guānxì",
+     "en": "Relationships with people",
+     "ex": "打工能让学生学会处理人际关系。"
+    },
+    {
+     "zh": "挣钱",
+     "py": "zhèng qián",
+     "en": "Earn money",
+     "ex": "很多大学生通过打工挣钱。"
+    },
+    {
+     "zh": "减轻负担",
+     "py": "jiǎnqīng fùdān",
+     "en": "Ease the burden",
+     "ex": "打工能减轻父母的经济负担。"
+    }
+   ]
+  },
+  {
+   "key": "t3",
+   "tab": "topic",
+   "title": "科技 · 生活",
+   "en": "Technology and daily life",
+   "items": [
+    {
+     "zh": "方便",
+     "py": "fāngbiàn",
+     "en": "Convenient",
+     "ex": "网上购物又方便又快。"
+    },
+    {
+     "zh": "依赖",
+     "py": "yīlài",
+     "en": "Depend on (too much)",
+     "ex": "很多孩子太依赖手机了。"
+    },
+    {
+     "zh": "浪费时间",
+     "py": "làngfèi shíjiān",
+     "en": "Waste time",
+     "ex": "整天玩游戏是在浪费时间。"
+    },
+    {
+     "zh": "节省时间",
+     "py": "jiéshěng shíjiān",
+     "en": "Save time",
+     "ex": "住得近能节省很多时间。"
+    },
+    {
+     "zh": "提高效率",
+     "py": "tígāo xiàolǜ",
+     "en": "Raise efficiency",
+     "ex": "用电脑工作能提高效率。"
+    },
+    {
+     "zh": "网络",
+     "py": "wǎngluò",
+     "en": "The internet",
+     "ex": "网络让我们的生活更方便了。"
+    },
+    {
+     "zh": "保护环境",
+     "py": "bǎohù huánjìng",
+     "en": "Protect the environment",
+     "ex": "每个人都应该保护环境。"
+    },
+    {
+     "zh": "身体健康",
+     "py": "shēntǐ jiànkāng",
+     "en": "Physical health",
+     "ex": "熬夜对身体健康不好。"
+    }
+   ]
+  },
+  {
+   "key": "t4",
+   "tab": "topic",
+   "title": "常用动词",
+   "en": "Useful verbs",
+   "items": [
+    {
+     "zh": "提高",
+     "py": "tígāo",
+     "en": "Raise, improve",
+     "ex": "多读书能提高写作水平。"
+    },
+    {
+     "zh": "影响",
+     "py": "yǐngxiǎng",
+     "en": "Affect, influence",
+     "ex": "玩手机太多会影响学习。"
+    },
+    {
+     "zh": "解决",
+     "py": "jiějué",
+     "en": "Solve",
+     "ex": "我们要想办法解决这个问题。"
+    },
+    {
+     "zh": "重视",
+     "py": "zhòngshì",
+     "en": "Value, take seriously",
+     "ex": "家长应该重视孩子的兴趣。"
+    },
+    {
+     "zh": "导致",
+     "py": "dǎozhì",
+     "en": "Lead to (bad result)",
+     "ex": "睡得太晚会导致上课迟到。"
+    },
+    {
+     "zh": "避免",
+     "py": "bìmiǎn",
+     "en": "Avoid",
+     "ex": "住在学校可以避免路上的危险。"
+    },
+    {
+     "zh": "占用",
+     "py": "zhànyòng",
+     "en": "Take up (time, space)",
+     "ex": "这节课不会占用太多时间。"
+    },
+    {
+     "zh": "制定",
+     "py": "zhìdìng",
+     "en": "Make (rules, plans)",
+     "ex": "学校制定了很多规定。"
+    },
+    {
+     "zh": "遵守",
+     "py": "zūnshǒu",
+     "en": "Obey (rules)",
+     "ex": "学生应该遵守宿舍的规定。"
+    },
+    {
+     "zh": "值得",
+     "py": "zhíde",
+     "en": "Be worth",
+     "ex": "这本书值得一读。"
+    }
+   ]
+  },
+  {
+   "key": "s1",
+   "tab": "story",
+   "title": "周末 · 开头",
+   "en": "Opening: who, where, doing what",
+   "items": [
+    {
+     "zh": "周末，……",
+     "py": "zhōumò, ……",
+     "en": "One weekend, …",
+     "ex": "周末，小丽和妈妈去公园玩。"
+    },
+    {
+     "zh": "有一天",
+     "py": "yǒu yì tiān",
+     "en": "One day",
+     "ex": "有一天，小明一个人在家做饭。"
+    },
+    {
+     "zh": "一大早",
+     "py": "yí dà zǎo",
+     "en": "Early in the morning",
+     "ex": "一大早，他就起床了。"
+    },
+    {
+     "zh": "兴高采烈地",
+     "py": "xìng gāo cǎi liè de",
+     "en": "Happily, in high spirits",
+     "ex": "孩子们兴高采烈地去郊游。"
+    },
+    {
+     "zh": "一开始",
+     "py": "yì kāishǐ",
+     "en": "At first",
+     "ex": "一开始，一切都很顺利。"
+    },
+    {
+     "zh": "心里很得意",
+     "py": "xīnli hěn déyì",
+     "en": "Felt very pleased with herself",
+     "ex": "她觉得自己做得很好，心里很得意。"
+    },
+    {
+     "zh": "迫不及待地",
+     "py": "pò bù jí dài de",
+     "en": "Couldn't wait to",
+     "ex": "他迫不及待地打开了礼物。"
+    }
+   ]
+  },
+  {
+   "key": "s2",
+   "tab": "story",
+   "title": "没想到 · 问题",
+   "en": "The problem",
+   "items": [
+    {
+     "zh": "没想到，……",
+     "py": "méi xiǎngdào, ……",
+     "en": "Unexpectedly, …",
+     "ex": "没想到，碗一下子塌了。"
+    },
+    {
+     "zh": "突然",
+     "py": "tūrán",
+     "en": "Suddenly",
+     "ex": "突然，天下起了大雨。"
+    },
+    {
+     "zh": "不小心",
+     "py": "bù xiǎoxīn",
+     "en": "Accidentally",
+     "ex": "他不小心把杯子打破了。"
+    },
+    {
+     "zh": "一下子",
+     "py": "yíxiàzi",
+     "en": "All at once",
+     "ex": "她一下子就哭了。"
+    },
+    {
+     "zh": "难过极了",
+     "py": "nánguò jí le",
+     "en": "Extremely upset",
+     "ex": "看到这个结果，她难过极了。"
+    },
+    {
+     "zh": "着急",
+     "py": "zháojí",
+     "en": "Anxious, worried",
+     "ex": "找不到钥匙，他非常着急。"
+    },
+    {
+     "zh": "失望",
+     "py": "shīwàng",
+     "en": "Disappointed",
+     "ex": "他失望地低下了头。"
+    },
+    {
+     "zh": "哭了起来",
+     "py": "kū le qǐlái",
+     "en": "Burst into tears",
+     "ex": "孩子吓得哭了起来。"
+    },
+    {
+     "zh": "不知道该怎么办",
+     "py": "bù zhīdào gāi zěnme bàn",
+     "en": "Didn't know what to do",
+     "ex": "她站在那儿，不知道该怎么办。"
+    }
+   ]
+  },
+  {
+   "key": "s3",
+   "tab": "story",
+   "title": "这时 · 帮助",
+   "en": "Someone helps",
+   "items": [
+    {
+     "zh": "这时，……",
+     "py": "zhè shí, ……",
+     "en": "Just then, …",
+     "ex": "这时，老师走了过来。"
+    },
+    {
+     "zh": "走过来",
+     "py": "zǒu guòlái",
+     "en": "Came over",
+     "ex": "一位老人走过来问她怎么了。"
+    },
+    {
+     "zh": "耐心地",
+     "py": "nàixīn de",
+     "en": "Patiently",
+     "ex": "老师耐心地教她怎么做。"
+    },
+    {
+     "zh": "手把手地",
+     "py": "shǒu bǎ shǒu de",
+     "en": "Hand over hand (teaching step by step)",
+     "ex": "爸爸手把手地教他骑车。"
+    },
+    {
+     "zh": "安慰",
+     "py": "ānwèi",
+     "en": "Comfort",
+     "ex": "妈妈摸着她的头安慰她。"
+    },
+    {
+     "zh": "鼓励",
+     "py": "gǔlì",
+     "en": "Encourage",
+     "ex": "老师鼓励她再试一次。"
+    },
+    {
+     "zh": "一边……一边……",
+     "py": "yìbiān…… yìbiān……",
+     "en": "While … (doing two things)",
+     "ex": "他一边说，一边给她做示范。"
+    },
+    {
+     "zh": "问题出在哪儿",
+     "py": "wèntí chū zài nǎr",
+     "en": "Where the problem was",
+     "ex": "老师告诉她问题出在哪儿。"
+    }
+   ]
+  },
+  {
+   "key": "s4",
+   "tab": "story",
+   "title": "最后 · 结果",
+   "en": "The result",
+   "items": [
+    {
+     "zh": "最后，……",
+     "py": "zuìhòu, ……",
+     "en": "Finally, …",
+     "ex": "最后，她终于做好了一个碗。"
+    },
+    {
+     "zh": "终于",
+     "py": "zhōngyú",
+     "en": "At last",
+     "ex": "经过努力，他终于成功了。"
+    },
+    {
+     "zh": "满意地笑了",
+     "py": "mǎnyì de xiào le",
+     "en": "Smiled with satisfaction",
+     "ex": "看着自己的作品，她满意地笑了。"
+    },
+    {
+     "zh": "大家都为她鼓掌",
+     "py": "dàjiā dōu wèi tā gǔzhǎng",
+     "en": "Everyone clapped for her",
+     "ex": "她做完以后，大家都为她鼓掌。"
+    },
+    {
+     "zh": "欣慰",
+     "py": "xīnwèi",
+     "en": "Gratified (a teacher's/parent's pride)",
+     "ex": "老师看到她的进步，感到很欣慰。"
+    },
+    {
+     "zh": "又……又……",
+     "py": "yòu…… yòu……",
+     "en": "Both … and …",
+     "ex": "这个碗又圆又漂亮。"
+    }
+   ]
+  },
+  {
+   "key": "s5",
+   "tab": "story",
+   "title": "明白 · 道理",
+   "en": "The lesson",
+   "items": [
+    {
+     "zh": "这件事让她明白了：……",
+     "py": "zhè jiàn shì ràng tā míngbai le: ……",
+     "en": "This taught her: …",
+     "ex": "这件事让她明白了：做事不能着急。"
+    },
+    {
+     "zh": "只要坚持，就一定能成功",
+     "py": "zhǐyào jiānchí, jiù yídìng néng chénggōng",
+     "en": "Keep going and you'll succeed",
+     "ex": "只要坚持，就一定能成功。"
+    },
+    {
+     "zh": "失败是成功之母",
+     "py": "shībài shì chénggōng zhī mǔ",
+     "en": "Failure is the mother of success",
+     "ex": "俗话说：“失败是成功之母。”"
+    },
+    {
+     "zh": "一步一步地来",
+     "py": "yí bù yí bù de lái",
+     "en": "Take it step by step",
+     "ex": "学东西要一步一步地来。"
+    },
+    {
+     "zh": "受用一生的道理",
+     "py": "shòuyòng yìshēng de dàolǐ",
+     "en": "A lesson that lasts a lifetime",
+     "ex": "她学到了一个受用一生的道理。"
+    }
+   ]
+  },
+  {
+   "key": "s6",
+   "tab": "story",
+   "title": "心情 · 形容",
+   "en": "Feelings and description",
+   "items": [
+    {
+     "zh": "高兴 / 开心",
+     "py": "gāoxìng / kāixīn",
+     "en": "Happy",
+     "ex": "收到礼物，他开心极了。"
+    },
+    {
+     "zh": "激动",
+     "py": "jīdòng",
+     "en": "Excited, moved",
+     "ex": "听到这个好消息，她激动得说不出话。"
+    },
+    {
+     "zh": "紧张",
+     "py": "jǐnzhāng",
+     "en": "Nervous",
+     "ex": "第一次上台，他很紧张。"
+    },
+    {
+     "zh": "后悔",
+     "py": "hòuhuǐ",
+     "en": "Regret",
+     "ex": "他后悔没有早点出门。"
+    },
+    {
+     "zh": "感动",
+     "py": "gǎndòng",
+     "en": "Touched",
+     "ex": "大家的帮助让她很感动。"
+    },
+    {
+     "zh": "骄傲",
+     "py": "jiāo'ào",
+     "en": "Proud",
+     "ex": "妈妈为她感到骄傲。"
+    },
+    {
+     "zh": "惊讶",
+     "py": "jīngyà",
+     "en": "Surprised",
+     "ex": "看到结果，大家都很惊讶。"
+    },
+    {
+     "zh": "灰心",
+     "py": "huīxīn",
+     "en": "Lose heart",
+     "ex": "失败了也不要灰心。"
+    }
+   ]
+  }
+ ]
+}

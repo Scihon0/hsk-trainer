@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F6B5E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>写作字数 · HSK Trainer</title>
+<style>
+/* Writing counter, ported from the "HSK 5 Writing Counter" artifact. Uses the trainer's own
+   50 picture sets, essay topics and templates, and works offline with the rest of the app. */
+:root {
+  --paper: #F4F6F5; --surface: #FFFFFF; --ink: #1C2623; --muted: #5E6B67; --line: #D5DDDA;
+  --jade: #2F6B5E; --jade-soft: #E1EDE9; --seal: #B0362B; --amber: #A86A12;
+  --grid: rgba(47,107,94,0.10);
+  --display: "Songti SC", "STSong", "Noto Serif SC", serif;
+  --body: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121816; --surface: #1A2220; --ink: #E6ECEA; --muted: #9AA8A3; --line: #2E3A37;
+    --jade: #6FB8A4; --jade-soft: #20332E; --seal: #E4675A; --amber: #E0A44A;
+    --grid: rgba(111,184,164,0.10); color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); line-height: 1.55; }
+.wrap { max-width: 760px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px 40px; display: grid; gap: 14px; }
+body.pic-mode .wrap, body.essay-mode .wrap { max-width: 1320px; }
+header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+header h1 { font-family: var(--display); font-size: 1.3rem; margin: 0; }
+header p { margin: 0; color: var(--muted); font-size: .85rem; flex-basis: 100%; }
+.back { font-size: .9rem; color: var(--jade); text-decoration: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.modes { display: flex; gap: 8px; flex-wrap: wrap; }
+.mode, .btn { font: inherit; cursor: pointer; color: var(--ink); background: var(--surface); border: 1px solid var(--line); }
+.mode { font-size: .92rem; padding: 8px 14px; border-radius: 999px; }
+.mode[aria-pressed="true"] { background: var(--jade); border-color: var(--jade); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; }
+.label { font-size: .78rem; color: var(--muted); letter-spacing: .04em; }
+.topic-text { font-family: var(--display); font-size: 1.08rem; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.pic-frame { display: grid; place-items: center; min-height: 140px; background: var(--paper); border-radius: 8px; overflow: hidden; }
+.pic-frame img { display: block; max-width: 100%; max-height: 38vh; object-fit: contain; cursor: zoom-in; }
+.pic-frame.big img { max-height: none !important; cursor: zoom-out; }
+.of { color: var(--muted); font-size: .95rem; font-variant-numeric: tabular-nums; }
+.work, .write, .side { display: grid; gap: 14px; min-width: 0; align-content: start; }
+details summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.hint ol { margin: 6px 0 0; padding-left: 20px; color: var(--muted); font-size: .88rem; }
+.tpl .idea { color: var(--muted); font-size: .85rem; margin: 6px 0 4px; }
+.tstep { border-top: 1px solid var(--line); padding: 8px 0 2px; }
+.tstep b { font-family: var(--display); }
+.tstep .en { color: var(--muted); font-size: .8rem; margin-left: 6px; }
+.tf { font-size: .95rem; padding: 2px 0 2px 10px; border-left: 2px solid var(--jade-soft); margin: 4px 0; }
+.tpl ul { color: var(--muted); font-size: .84rem; padding-left: 18px; margin: 8px 0; }
+@media (min-width: 900px) {
+  body.pic-mode .work, body.essay-mode .work { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  body.pic-mode .side, body.essay-mode .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+  body.pic-mode .pic-frame img { max-height: calc(100vh - 230px); }
+  body.pic-mode textarea, body.essay-mode textarea { min-height: 60vh; }
+}
+.strip { position: sticky; top: 0; z-index: 2; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; }
+.score { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.big { font-family: var(--display); font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.chip { margin-left: auto; font-size: .82rem; font-weight: 500; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; }
+.chip.under { color: var(--seal); } .chip.ok { color: var(--amber); } .chip.good { color: var(--jade); }
+.bar { position: relative; height: 10px; background: var(--jade-soft); border-radius: 999px; overflow: hidden; }
+.fill { position: absolute; inset: 0 auto 0 0; width: 0%; background: var(--jade); border-radius: 999px; transition: width .2s ease; }
+.fill.under { background: var(--seal); }
+.mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); opacity: .5; }
+.bar-legend { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stat { font-size: .78rem; color: var(--muted); }
+.stat b { display: block; font-size: 1.05rem; color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 600; }
+.stat.warn b { color: var(--seal); }
+.clock { font-family: var(--display); font-size: 1.3rem; font-variant-numeric: tabular-nums; min-width: 4.2ch; }
+.clock.low { color: var(--amber); } .clock.done { color: var(--seal); }
+.btn { font-size: .88rem; padding: 7px 12px; border-radius: 8px; }
+.btn.primary { background: var(--jade); border-color: var(--jade); color: var(--surface); }
+.btn.quiet { border-color: transparent; color: var(--muted); background: transparent; }
+.btn:disabled { opacity: .45; cursor: default; }
+textarea {
+  width: 100%; min-height: 52vh; resize: vertical; font-family: var(--body); font-size: 1.15rem; line-height: 2.2rem;
+  padding: 6px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background-color: var(--surface);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 2.2rem 2.2rem; background-position: 6px 6px; background-attachment: local;
+}
+.draft1 { white-space: pre-wrap; font-size: .95rem; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; max-height: 30vh; overflow: auto; }
+.note { font-size: .8rem; color: var(--muted); margin: 0; }
+.toast { font-size: .82rem; color: var(--jade); min-height: 1.2em; }
+@media (max-width: 420px) { .stats { grid-template-columns: repeat(2, 1fr); } .big { font-size: 1.9rem; } }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="./#today">← Trainer</a>
+    <a class="back" href="phrases.html">词句 Phrases →</a>
+    <h1>写作字数统计</h1>
+    <p>Counts Chinese characters only, the way an examiner checks length.</p>
+  </header>
+
+  <div class="modes" role="group" aria-label="Task">
+    <button class="mode" data-mode="pic" aria-pressed="true">看图写作 · ≥100</button>
+    <button class="mode" data-mode="essay" aria-pressed="false">议论文 · ≥200</button>
+    <button class="mode" data-mode="h4" aria-pressed="false">HSK 4 短文 · ≥80</button>
+    <button class="mode" data-mode="free" aria-pressed="false">Free writing</button>
+  </div>
+
+  <div class="work">
+    <div class="side" id="side">
+      <section class="card" id="topic" hidden>
+        <div class="row">
+          <span class="label" id="topic-num">题目</span><span class="spacer"></span>
+          <button class="btn" id="topic-prev" type="button" aria-label="Previous topic">‹</button>
+          <button class="btn" id="topic-next" type="button" aria-label="Next topic">›</button>
+          <button class="btn" id="topic-rand" type="button">随机 · Random</button>
+        </div>
+        <div class="topic-text" id="topic-text"></div>
+      </section>
+
+      <section class="card" id="pics" hidden>
+        <div class="pic-frame" id="pic-frame"><img id="pic" alt="Picture set for this writing task"></div>
+        <div class="row">
+          <button class="btn" id="pic-prev" type="button" aria-label="Previous picture set">‹</button>
+          <span class="of" id="pic-count">1 / 50</span>
+          <button class="btn" id="pic-next" type="button" aria-label="Next picture set">›</button>
+          <button class="btn" id="pic-rand" type="button">随机 · Random</button>
+          <span class="spacer"></span>
+          <button class="btn quiet" id="pic-hide" type="button">Hide picture</button>
+        </div>
+        <details class="hint" id="hint"><summary>Hint: what happens in each picture</summary><ol id="hint-list"></ol></details>
+      </section>
+
+      <details class="card tpl" id="tpl" hidden>
+        <summary>写作模板 · <span id="tpl-name"></span></summary>
+        <div id="tpl-body"></div>
+        <div><button class="btn" id="tpl-skel" type="button">Start from this skeleton</button></div>
+      </details>
+    </div>
+
+    <div class="write">
+      <section class="strip" aria-live="polite">
+        <div class="score">
+          <span class="big" id="han">0</span>
+          <span class="of" id="of">/ 100 字</span>
+          <span class="chip under" id="chip">还差 100 字</span>
+        </div>
+        <div id="barbox">
+          <div class="bar"><div class="fill under" id="fill"></div><div class="mark" id="mark-min"></div></div>
+          <div class="bar-legend"><span>0</span><span id="legend-min">最低 100</span><span id="legend-goal">目标 150</span></div>
+        </div>
+        <div class="stats">
+          <div class="stat">含标点 · Grid squares<b id="sq">0</b></div>
+          <div class="stat">段落 · Paragraphs<b id="para">0</b></div>
+          <div class="stat">句子 · Sentences<b id="sent">0</b></div>
+          <div class="stat" id="latin-stat">英文 · English words<b id="latin">0</b></div>
+        </div>
+        <div class="row">
+          <span class="clock" id="clock">15:00</span>
+          <button class="btn primary" id="start" type="button">Start timer</button>
+          <button class="btn" id="reset" type="button">Reset</button>
+          <span class="spacer"></span>
+          <button class="btn" id="copy" type="button">Copy text</button>
+          <button class="btn" id="again" type="button">Write it again</button>
+          <button class="btn quiet" id="clear" type="button">Clear</button>
+        </div>
+        <div class="toast" id="toast"></div>
+      </section>
+
+      <div id="d1box" hidden>
+        <div class="row"><span class="label">First draft (read it, then rewrite below without copying)</span><span class="spacer"></span><button class="btn quiet" id="d1hide" type="button">Hide</button><button class="btn quiet" id="d1drop" type="button">Remove</button></div>
+        <div class="draft1" id="d1"></div>
+      </div>
+
+      <label for="text" class="note">Write here. Your draft is kept on this device for each picture set and topic.</label>
+      <textarea id="text" spellcheck="false" lang="zh-CN"></textarea>
+      <p class="note">The big number is Chinese characters only. "Grid squares" adds Chinese punctuation, since on exam grid paper each mark takes a square. Aim past the minimum so you're never at risk of falling short.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const EXTRA_TOPICS = [
+"学校每周该不该留出一节课，让学生自己决定学什么？",
+"新生刚入学时，学校该不该安排高年级同学带他们熟悉校园？",
+"去博物馆上课时，学生应该自由选择想看的展品，还是跟着老师一起参观？",
+"给学生的实验打分时，老师应该更看重最后的结果，还是学生解决问题的过程？",
+"课堂上，老师应该只请举手的学生发言，还是也要给平时安静的学生发言的机会？",
+"学校应该每天安排一段固定的户外运动时间吗？如果这样会减少一点上课时间，你还会支持吗？",
+"学校该不该要求每个学生都参加志愿服务？",
+"上美术课时，初学者应该先照着老师的画练习，还是一开始就试着画自己的想法？",
+"学校图书馆买书的钱有限时，应该优先购买纸质书还是电子书？",
+"每个学生都应该在学校学会做几道简单的菜吗？",
+"上课记笔记时，你认为用电脑打字还是用手写更有助于理解和记忆？",
+"写外语作业时，学生该不该用翻译软件检查自己写的句子？",
+"你赞成让同学互相阅读作文、给对方提修改意见吗？",
+"一家人即使每天都很忙，也应该尽量安排一顿饭坐下来一起吃吗？",
+"孩子想养宠物时，父母要求孩子自己承担大部分照顾宠物的工作，这样做合适吗？",
+"为朋友挑选生日礼物时，你觉得更应该买对方正需要的东西，还是准备一份出人意料的礼物？",
+"和家人发生争执时，你觉得应该马上把问题谈清楚，还是等大家平静下来再谈？",
+"外出游玩时，有人喜欢多拍些照片留作纪念，有人更愿意放下相机欣赏眼前的风景。你更赞同哪种做法？",
+"家人分担家务时，应该让每个人花差不多的时间，还是按各人的长处来分工？",
+"如果一项业余爱好能带来收入，你觉得应该试着靠它挣钱，还是把它留给自己的休息时间？",
+"家里那些暂时用不上、但还完好的东西，你更愿意留着以后用，还是尽早送给需要的人？",
+"周末有空时，你更喜欢提前把活动安排好，还是到了周末再决定做什么？",
+"交朋友时，你更愿意认识和自己兴趣相近的人，还是愿意认识爱好很不一样的人？",
+"想培养几种新的爱好时，你觉得应该同时试几样，还是先把一种学好再开始下一种？",
+"在家里做饭时，你觉得应该尽量照着菜谱做，还是可以按自己的想法换食材、改做法？",
+"成年子女离开父母独立生活以后，有必要每天都和父母联系吗？",
+"超市打折时，有人会把常用的商品多买一些，也有人只买这次需要的东西。你更赞成哪种做法？",
+"周末把市中心的一条街只留给行人，可以让人安心散步，也会让一些司机绕路。你支持这种安排吗？",
+"社区有一笔活动经费，可以办一次很多人参加的大活动，也可以分几次办小活动。你觉得哪种安排更合适？",
+"有居民希望小区门口的商店开到深夜，方便晚归的人买东西，也有居民担心晚上太吵。你赞成延长营业时间吗？",
+"小区里有一块空地，有居民想建一个运动场，有居民想留一片安静的花园。如果只能选一个，你支持哪种方案？",
+"城市改造一条老街时，有人想尽量保留老街原来的样子，有人想把路修宽，让居民出行更方便。你觉得应该先考虑什么？",
+"买家具时，有人愿意选价格较低的二手家具，也有人觉得买新的更放心。你更愿意选哪一种？",
+"挑选一家没去过的餐馆时，有人会先看网上的评价，也有人更相信熟人的推荐。你更看重哪一种意见？",
+"有些社区准备了工具，居民需要时可以借用。对于一年只用几次的工具，你更愿意向社区借，还是自己买？",
+"送礼时，有人愿意为漂亮的包装多花一点钱，也有人觉得普通包装就够了。你更赞成哪种做法？",
+"网购时，有人愿意多付一点运费，让商品当天送到，也有人愿意多等几天，省下这笔钱。你更倾向于哪种做法？",
+"城市里的公共博物馆应该免费开放，还是应该收取少量门票，用来改善展览和服务？你支持哪种做法？",
+"去一个地方旅行时，有人想多走几个城市，也有人宁愿在一个地方多住几天。你更喜欢哪种安排？",
+"有人认为，旅行时应当把钱多花在体验当地生活上。也有人更愿意花钱住得舒服。你更重视哪一方面？",
+"有些公司允许员工自己决定几点上班，只要完成当天的工作。你支持这种安排吗？",
+"选择第一份工作时，有人更重视工资，也有人更重视学习机会。你认为哪一点更重要？",
+"在工作中，有人喜欢当面讨论问题，也有人觉得先写清楚再发消息更有效。你更赞成哪种做法？",
+"有人认为，年轻人毕业后应该先到外地工作几年；也有人觉得留在熟悉的地方更合适。你怎么看？",
+"参加户外活动时，有人喜欢独自出发，也有人更愿意和朋友结伴。你认为哪种方式更合适？",
+"有人主张景区限制每天的游客人数，以减少对环境的影响。你赞成这样做吗？",
+"有人认为游客应该尽量购买当地人制作的商品。也有人认为，只要东西合适，产地并不重要。你怎么看？",
+"有些人宁愿在游客较少的季节出游，有些人愿意在最热闹的时候去同一个地方。你更赞成哪种选择？",
+"有些人觉得，退休后继续学习一项新技能很有必要；也有人觉得，退休后应该多休息。你怎么看？",
+"有些社区菜园把收获分给种菜的人，有些把收获送给附近需要帮助的家庭。如果只能选一种做法，你支持哪一种？"
+];
+
+const MODES = {
+  pic:   { min: 100, goal: 150, minutes: 15, tpl: "h5p1", ph: "周末，小雨……" },
+  essay: { min: 200, goal: 260, minutes: 25, tpl: "h5p2", ph: "关于……，人们的看法不一样。有人认为……；也有人认为……。我更赞成……" },
+  h4:    { min: 80,  goal: 110, minutes: 15, tpl: "h4p2", ph: "开始写…" },
+  free:  { min: 0,   goal: 0,   minutes: 0,  tpl: null,   ph: "开始写…" }
+};
+
+const $ = id => document.getElementById(id);
+const text = $("text");
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+let mode = "pic", picIds = [], picIdx = 0, picHidden = false;
+let PICSETS = {}, TOPICS = EXTRA_TOPICS.slice(), H4 = [], TPL = {};
+let topicIdx = 0, h4Idx = 0;
+let remaining = 15 * 60, ticking = null;
+
+/* ---------- counting ---------- */
+const HAN = /\p{Script=Han}/gu;
+const PUNCT = /[、-〿！-／：-＠［-｀｛-･“”‘’…—·]/gu;
+function count(s) {
+  return {
+    han: (s.match(HAN) || []).length,
+    squares: (s.match(HAN) || []).length + (s.match(PUNCT) || []).length,
+    latin: (s.match(/[A-Za-z]+/g) || []).length,
+    para: s.split(/\n+/).filter(p => p.trim().length).length,
+    sent: (s.match(/[。！？!?]+/g) || []).length
+  };
+}
+
+function render() {
+  const c = count(text.value), m = MODES[mode];
+  $("han").textContent = c.han; $("sq").textContent = c.squares; $("para").textContent = c.para;
+  $("sent").textContent = c.sent; $("latin").textContent = c.latin;
+  $("latin-stat").classList.toggle("warn", c.latin > 0);
+  const chip = $("chip"), fill = $("fill");
+  if (!m.min) { $("of").textContent = "字"; chip.hidden = true; $("barbox").hidden = true; return; }
+  chip.hidden = false; $("barbox").hidden = false;
+  $("of").textContent = "/ " + m.min + " 字";
+  const max = m.goal * 1.2;
+  fill.style.width = Math.min(100, c.han / max * 100) + "%";
+  $("mark-min").style.left = (m.min / max * 100) + "%";
+  $("legend-min").textContent = "最低 " + m.min; $("legend-goal").textContent = "目标 " + m.goal;
+  chip.className = "chip";
+  if (c.han < m.min) { chip.classList.add("under"); chip.textContent = "还差 " + (m.min - c.han) + " 字"; fill.classList.add("under"); }
+  else if (c.han < m.goal) { chip.classList.add("ok"); chip.textContent = "达标 · 再写 " + (m.goal - c.han) + " 字更稳"; fill.classList.remove("under"); }
+  else { chip.classList.add("good"); chip.textContent = "很好 · 已达目标"; fill.classList.remove("under"); }
+}
+
+/* ---------- timer ---------- */
+const fmt = s => { s = Math.max(0, s); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+function drawClock() {
+  const el = $("clock");
+  if (!MODES[mode].minutes) { el.textContent = "--:--"; el.className = "clock"; $("start").disabled = true; $("reset").disabled = true; return; }
+  $("start").disabled = false; $("reset").disabled = false;
+  el.textContent = remaining <= 0 ? "时间到" : fmt(remaining);
+  el.className = "clock" + (remaining <= 0 ? " done" : remaining <= 180 ? " low" : "");
+}
+function stopTimer() { clearInterval(ticking); ticking = null; $("start").textContent = remaining > 0 ? "Start timer" : "Time's up"; }
+function resetTimer() { stopTimer(); remaining = MODES[mode].minutes * 60; $("start").textContent = "Start timer"; drawClock(); }
+$("start").addEventListener("click", () => {
+  if (!MODES[mode].minutes || remaining <= 0) return;
+  if (ticking) { stopTimer(); $("start").textContent = "Resume"; return; }
+  $("start").textContent = "Pause";
+  ticking = setInterval(() => { remaining -= 1; drawClock(); if (remaining <= 0) { stopTimer(); toast("Time's up. Finish your sentence, then proofread."); } }, 1000);
+});
+$("reset").addEventListener("click", resetTimer);
+
+/* ---------- drafts (one per picture set / topic) ---------- */
+function itemKey() {
+  if (mode === "pic") return "pic-" + (picIds[picIdx] || "none");
+  if (mode === "essay") return "essay-" + topicIdx;
+  if (mode === "h4") return "h4-" + h4Idx;
+  return "free";
+}
+const draftKey = () => "wc-draft-" + itemKey();
+const d1Key = () => "wc-d1-" + itemKey();
+function saveDraft() { store.set(draftKey(), text.value); }
+function loadDraft() { text.value = store.get(draftKey()) || ""; showD1(); }
+function showD1() {
+  const d1 = store.get(d1Key());
+  $("d1box").hidden = !d1;
+  $("d1").textContent = d1 || "";
+  $("d1").hidden = store.get("wc-d1hide") === "1";
+  $("d1hide").textContent = $("d1").hidden ? "Show" : "Hide";
+}
+function switchItem(fn) { saveDraft(); fn(); loadDraft(); resetTimer(); showSide(); render(); }
+
+/* ---------- side panel: picture / topic / template ---------- */
+function curTopic() { return mode === "essay" ? TOPICS[topicIdx] : mode === "h4" ? (H4[h4Idx] || "") : ""; }
+function showSide() {
+  document.body.classList.toggle("pic-mode", mode === "pic");
+  document.body.classList.toggle("essay-mode", mode === "essay" || mode === "h4");
+  $("side").hidden = mode === "free";
+  // topic
+  const hasTopic = mode === "essay" || mode === "h4";
+  $("topic").hidden = !hasTopic;
+  if (hasTopic) {
+    const list = mode === "essay" ? TOPICS : H4, i = mode === "essay" ? topicIdx : h4Idx;
+    $("topic-num").textContent = "题目 " + (i + 1) + " / " + list.length;
+    $("topic-text").textContent = list[i] || "";
+  }
+  // pictures
+  $("pics").hidden = mode !== "pic";
+  if (mode === "pic" && picIds.length) {
+    const id = picIds[picIdx];
+    $("pic").src = "pics/" + id + ".jpg";
+    $("pic-frame").hidden = picHidden;
+    $("pic-hide").textContent = picHidden ? "Show picture" : "Hide picture";
+    $("pic-count").textContent = (picIdx + 1) + " / " + picIds.length;
+    const panels = (PICSETS[id] && PICSETS[id].panels) || [];
+    $("hint").hidden = !panels.length;
+    $("hint-list").innerHTML = "";
+    panels.forEach(p => { const li = document.createElement("li"); li.textContent = p; $("hint-list").appendChild(li); });
+  }
+  // template
+  const T = MODES[mode].tpl && TPL[MODES[mode].tpl];
+  $("tpl").hidden = !T;
+  if (T) {
+    $("tpl-name").textContent = T.name;
+    const body = $("tpl-body"); body.innerHTML = "";
+    const idea = document.createElement("p"); idea.className = "idea"; idea.textContent = T.idea; body.appendChild(idea);
+    T.steps.forEach((st, i) => {
+      const d = document.createElement("div"); d.className = "tstep";
+      const b = document.createElement("b"); b.textContent = (i + 1) + ". " + st.label; d.appendChild(b);
+      const en = document.createElement("span"); en.className = "en"; en.textContent = st.en; d.appendChild(en);
+      st.frames.forEach(f => { const x = document.createElement("div"); x.className = "tf"; x.textContent = f; d.appendChild(x); });
+      body.appendChild(d);
+    });
+    const ul = document.createElement("ul");
+    T.tips.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    body.appendChild(ul);
+  }
+  text.placeholder = MODES[mode].ph;
+}
+
+const wrap = (i, n) => (i + n) % n;
+function randOther(i, n) { if (n < 2) return i; let r = i; while (r === i) r = Math.floor(Math.random() * n); return r; }
+$("pic-prev").addEventListener("click", () => switchItem(() => { picIdx = wrap(picIdx - 1, picIds.length); store.set("wc-pic", picIdx); $("pic-frame").classList.remove("big"); }));
+$("pic-next").addEventListener("click", () => switchItem(() => { picIdx = wrap(picIdx + 1, picIds.length); store.set("wc-pic", picIdx); $("pic-frame").classList.remove("big"); }));
+$("pic-rand").addEventListener("click", () => switchItem(() => { picIdx = randOther(picIdx, picIds.length); store.set("wc-pic", picIdx); $("pic-frame").classList.remove("big"); }));
+$("pic-hide").addEventListener("click", () => { picHidden = !picHidden; showSide(); });
+$("pic").addEventListener("click", () => $("pic-frame").classList.toggle("big"));
+function moveTopic(fn) {
+  switchItem(() => {
+    if (mode === "essay") { topicIdx = fn(topicIdx, TOPICS.length); store.set("wc-topic", topicIdx); }
+    else { h4Idx = fn(h4Idx, H4.length); store.set("wc-h4", h4Idx); }
+  });
+}
+$("topic-prev").addEventListener("click", () => moveTopic((i, n) => wrap(i - 1, n)));
+$("topic-next").addEventListener("click", () => moveTopic((i, n) => wrap(i + 1, n)));
+$("topic-rand").addEventListener("click", () => moveTopic(randOther));
+$("tpl").addEventListener("toggle", () => store.set("wc-tpl-open", $("tpl").open ? "1" : "0"));
+
+let skelArmed = false;
+$("tpl-skel").addEventListener("click", () => {
+  const T = TPL[MODES[mode].tpl]; if (!T) return;
+  if (text.value.trim() && !skelArmed) { skelArmed = true; $("tpl-skel").textContent = "Tap again to replace your text"; setTimeout(() => { skelArmed = false; $("tpl-skel").textContent = "Start from this skeleton"; }, 3000); return; }
+  skelArmed = false; $("tpl-skel").textContent = "Start from this skeleton";
+  text.value = T.skeleton; saveDraft(); render();
+  text.focus(); const i = text.value.indexOf("……"); if (i >= 0) text.setSelectionRange(i, i + 2);
+});
+
+/* ---------- modes ---------- */
+function setMode(next) {
+  saveDraft(); mode = next; store.set("wc-mode", mode);
+  document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+  loadDraft(); showSide(); resetTimer(); render();
+}
+document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+let saveT;
+text.addEventListener("input", () => { render(); clearTimeout(saveT); saveT = setTimeout(saveDraft, 400); });
+
+/* ---------- actions ---------- */
+function toast(msg) { $("toast").textContent = msg; clearTimeout(toast.t); toast.t = setTimeout(() => { $("toast").textContent = ""; }, 3000); }
+$("copy").addEventListener("click", async () => {
+  const c = count(text.value);
+  const header = mode === "essay" ? "【议论文】" + curTopic() + "\n" : mode === "h4" ? "【HSK 4 短文】" + curTopic() + "\n" : mode === "pic" ? "【看图写作】picture set " + picIds[picIdx] + "\n" : "";
+  const d1 = store.get(d1Key());
+  const out = (d1 ? header + "First draft:\n" + d1.trim() + "\n\nRewrite:\n" : header) + text.value.trim() + "\n（" + c.han + " 字）";
+  try { await navigator.clipboard.writeText(out); toast("Copied with the topic and count. Paste it into the chat."); }
+  catch (e) { text.select(); toast("Couldn't copy automatically. The text is selected; copy it yourself."); }
+});
+let againArmed = false;
+$("again").addEventListener("click", () => {
+  if (!text.value.trim()) { toast("Write a first draft, then use this to rewrite it."); return; }
+  if (store.get(d1Key()) && !againArmed) { againArmed = true; $("again").textContent = "Tap again: replace saved draft"; setTimeout(() => { againArmed = false; $("again").textContent = "Write it again"; }, 3000); return; }
+  againArmed = false; $("again").textContent = "Write it again";
+  store.set(d1Key(), text.value); store.set("wc-d1hide", "1");
+  text.value = ""; saveDraft(); showD1(); resetTimer(); render();
+  toast("First draft saved above (hidden). Rewrite from memory, then compare.");
+});
+$("d1hide").addEventListener("click", () => { store.set("wc-d1hide", $("d1").hidden ? "0" : "1"); showD1(); });
+let dropArmed = false;
+$("d1drop").addEventListener("click", () => {
+  if (!dropArmed) { dropArmed = true; $("d1drop").textContent = "Tap again to remove"; setTimeout(() => { dropArmed = false; $("d1drop").textContent = "Remove"; }, 3000); return; }
+  dropArmed = false; $("d1drop").textContent = "Remove"; store.del(d1Key()); showD1();
+});
+let clearArmed = false;
+$("clear").addEventListener("click", () => {
+  if (!clearArmed) { clearArmed = true; $("clear").textContent = "Tap again to clear"; setTimeout(() => { clearArmed = false; $("clear").textContent = "Clear"; }, 3000); return; }
+  clearArmed = false; $("clear").textContent = "Clear";
+  text.value = ""; saveDraft(); render();
+});
+
+/* ---------- start ---------- */
+(async function init() {
+  const get = async n => { try { const r = await fetch("content/" + n + ".json"); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  const [picsets, writing] = await Promise.all([get("picsets"), get("writing")]);
+  PICSETS = picsets || {};
+  picIds = Object.keys(PICSETS).sort();
+  if (!picIds.length) for (let i = 1; i <= 50; i++) picIds.push(String(i).padStart(3, "0"));
+  // essay topics: the trainer's 50 (one per picture set) first, then the counter's own list, no repeats
+  const seen = new Set();
+  TOPICS = picIds.map(id => PICSETS[id] && PICSETS[id].essay).filter(Boolean).concat(EXTRA_TOPICS).filter(t => !seen.has(t) && seen.add(t));
+  if (writing) { TPL = writing.templates || {}; H4 = (writing.h4p2 || []).map(x => x.topic); }
+  const n = (k, max) => { const v = parseInt(store.get(k), 10); return Number.isInteger(v) && v >= 0 && v < max ? v : 0; };
+  picIdx = n("wc-pic", picIds.length); topicIdx = n("wc-topic", TOPICS.length); h4Idx = n("wc-h4", Math.max(1, H4.length));
+  const saved = store.get("wc-mode"); mode = MODES[saved] ? saved : "pic";
+  if (mode === "h4" && !H4.length) mode = "pic";
+  $("tpl").open = store.get("wc-tpl-open") !== "0";
+  document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+  if (!H4.length) document.querySelector('[data-mode="h4"]').hidden = true;
+  loadDraft(); showSide(); resetTimer(); render();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>

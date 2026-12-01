@@ -70,7 +70,7 @@ function playSrc(src, onEnd) {
 }
 
 /* ================= routing ================= */
-const SCREENS = [["today", "今天", "Command center"], ["order", "排序", "Paragraph ordering"], ["write", "写作", "Writing"], ["speak", "口语", "Speaking"], ["read", "阅读", "Reading"], ["export", "导出", "Saved attempts"], ["setup", "设置", "Setup & status"]];
+const SCREENS = [["today", "今天", "Command center"], ["order", "排序", "Paragraph ordering"], ["counter", "字数", "Writing counter (pictures, topics, timer)"], ["phrases", "词句", "Phrase bank for essays and stories"], ["write", "写作", "Writing checker + model answers"], ["speak", "口语", "Speaking"], ["read", "阅读", "Reading"], ["export", "导出", "Saved attempts"], ["setup", "设置", "Setup & status"]];
 const route = () => { const h = location.hash.slice(1); return SCREENS.some(s => s[0] === h) ? h : "today"; };
 function go(s) { if (location.hash === "#" + s) render(); else location.hash = s; }
 window.addEventListener("hashchange", () => { closeSheet(); stopTick(); stopRecording(true); player.pause(); render(); window.scrollTo(0, 0); });
@@ -85,6 +85,8 @@ function offlineBadge() { if (CACHED === null) return ""; return CACHED > 0 ? `<
 
 function render() {
   const s = route();
+  if (s === "counter") { location.href = "counter.html"; return; }
+  if (s === "phrases") { location.href = "phrases.html"; return; }
   const html = ({ today: vToday, order: vOrder, write: vWrite, speak: vSpeak, read: vRead, export: vExport, setup: vSetup })[s]();
   $("#app").innerHTML = html;
   after[s] && after[s]();
@@ -94,7 +96,7 @@ const after = {};
 /* ================= command center ================= */
 const TASKS = [
   { id: "or", t: "排序 · paragraph ordering", s: "2 passages", m: 15, go: "order" },
-  { id: "wr", t: "写作 · one task + rewrite", s: "Alternate HSK 4 / HSK 5", m: 25, go: "write" },
+  { id: "wr", t: "写作 · one task + rewrite", s: "Writing counter: timer, pictures, templates", m: 25, go: "counter" },
   { id: "sp", t: "口语 · 3 tasks with redo", s: "Record, review, try again", m: 25, go: "speak" },
   { id: "sh", t: "Shadowing", s: "Play a passage, speak along at 0.8×", m: 10, go: "speak" },
   { id: "rd", t: "阅读", s: "Any shelf, tap words to look up", m: 15, go: "read" },

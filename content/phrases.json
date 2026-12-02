@@ -777,6 +777,128 @@
      "ex": "失败了也不要灰心。"
     }
    ]
+  },
+  {
+   "key": "s7",
+   "tab": "story",
+   "title": "我的生词 · 练习中",
+   "en": "Words you were missing in your reps (added after each batch)",
+   "items": [
+    {
+     "zh": "乐器",
+     "py": "yuèqì",
+     "en": "Musical instrument",
+     "ex": "他背着自己的乐器去上课。"
+    },
+    {
+     "zh": "主动",
+     "py": "zhǔdòng",
+     "en": "On one's own initiative",
+     "ex": "她主动走过去帮他找教室。"
+    },
+    {
+     "zh": "合影",
+     "py": "héyǐng",
+     "en": "Group photo",
+     "ex": "大家站在树下拍了一张合影。"
+    },
+    {
+     "zh": "请教",
+     "py": "qǐngjiào",
+     "en": "Ask (someone) for advice",
+     "ex": "她去请教班里最优秀的同学。"
+    },
+    {
+     "zh": "撑不住 / 撑住了",
+     "py": "chēng bu zhù / chēngzhù le",
+     "en": "Can't hold up / held it up",
+     "ex": "平的纸撑不住，折过的纸撑住了好几个。"
+    },
+    {
+     "zh": "重新",
+     "py": "chóngxīn",
+     "en": "Again, anew",
+     "ex": "他们重新做了一次实验。"
+    },
+    {
+     "zh": "接力棒",
+     "py": "jiēlìbàng",
+     "en": "Relay baton",
+     "ex": "她没接住接力棒，棒子掉在了地上。"
+    },
+    {
+     "zh": "传 / 交",
+     "py": "chuán / jiāo",
+     "en": "Pass / hand over",
+     "ex": "小白把接力棒交到了小丽手里。"
+    },
+    {
+     "zh": "被雨淋湿",
+     "py": "bèi yǔ lín shī",
+     "en": "Soaked by the rain",
+     "ex": "路边有一只被雨淋湿的小狗。"
+    },
+    {
+     "zh": "躲雨",
+     "py": "duǒ yǔ",
+     "en": "Shelter from the rain",
+     "ex": "他们在商店门口躲雨。"
+    },
+    {
+     "zh": "乘客",
+     "py": "chéngkè",
+     "en": "Passenger",
+     "ex": "一位乘客发现了这个书包。"
+    },
+    {
+     "zh": "帮……看着",
+     "py": "bāng…… kānzhe",
+     "en": "Keep an eye on … for someone",
+     "ex": "她一直在帮他看着书包。"
+    },
+    {
+     "zh": "打碎",
+     "py": "dǎsuì",
+     "en": "Smash, break into pieces",
+     "ex": "球把旁边的花盆打碎了。"
+    },
+    {
+     "zh": "改正错误",
+     "py": "gǎizhèng cuòwù",
+     "en": "Correct a mistake",
+     "ex": "做错了事，要及时改正错误。"
+    },
+    {
+     "zh": "承担责任",
+     "py": "chéngdān zérèn",
+     "en": "Take responsibility",
+     "ex": "他们没有跑掉，而是承担了责任。"
+    },
+    {
+     "zh": "主人",
+     "py": "zhǔrén",
+     "en": "Owner (of a pet)",
+     "ex": "原来这位阿姨就是小狗的主人。"
+    },
+    {
+     "zh": "毛巾",
+     "py": "máojīn",
+     "en": "Towel",
+     "ex": "她们用毛巾把小狗擦干。"
+    },
+    {
+     "zh": "激动得……",
+     "py": "jīdòng de……",
+     "en": "So moved that …",
+     "ex": "阿姨激动得说不出话来。"
+    },
+    {
+     "zh": "问题出在哪儿",
+     "py": "wèntí chū zài nǎr",
+     "en": "Where the problem was",
+     "ex": "他们一起找问题出在哪儿。"
+    }
+   ]
   }
  ]
 }

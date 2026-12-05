@@ -70,13 +70,13 @@ function playSrc(src, onEnd) {
 }
 
 /* ================= routing ================= */
-const SCREENS = [["today", "今天", "Command center"], ["order", "排序", "Paragraph ordering"], ["counter", "字数", "Writing counter (pictures, topics, timer)"], ["phrases", "词句", "Phrase bank for essays and stories"], ["write", "写作", "Writing checker + model answers"], ["speak", "口语", "Speaking"], ["read", "阅读", "Reading"], ["export", "导出", "Saved attempts"], ["setup", "设置", "Setup & status"]];
+const SCREENS = [["today", "今天", "Command center"], ["order", "排序", "Paragraph ordering"], ["counter", "字数", "Writing counter (pictures, topics, timer)"], ["phrases", "词句", "Phrase bank for essays and stories"], ["write", "写作", "Writing checker + model answers"], ["speak", "口语", "Speaking"], ["mock", "模考", "Full timed HSKK mock"], ["drill", "弱项", "Weak-spot drill · 5 min"], ["read", "阅读", "Reading"], ["export", "导出", "Saved attempts"], ["setup", "设置", "Setup & status"]];
 const route = () => { const h = location.hash.slice(1); return SCREENS.some(s => s[0] === h) ? h : "today"; };
 function go(s) { if (location.hash === "#" + s) render(); else location.hash = s; }
-window.addEventListener("hashchange", () => { closeSheet(); stopTick(); stopRecording(true); player.pause(); render(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { closeSheet(); stopTick(); stopRecording(true); mockAbort(); player.pause(); render(); window.scrollTo(0, 0); });
 
 function topBar(title, meta) {
-  return `<header class="top wrap"><div class="top-in ${route() === "write" || route() === "read" || route() === "today" || route() === "export" ? "wide" : "col"}" style="width:100%">
+  return `<header class="top wrap"><div class="top-in ${["write", "read", "today", "export", "mock"].includes(route()) ? "wide" : "col"}" style="width:100%">
     <button class="menu press" data-act="menu" aria-label="Open menu">${MENU}<span class="han">${title}</span></button>
     <span class="meta">${meta || ""} ${offlineBadge()}</span></div></header>`;
 }
@@ -87,7 +87,7 @@ function render() {
   const s = route();
   if (s === "counter") { location.href = "counter.html"; return; }
   if (s === "phrases") { location.href = "phrases.html"; return; }
-  const html = ({ today: vToday, order: vOrder, write: vWrite, speak: vSpeak, read: vRead, export: vExport, setup: vSetup })[s]();
+  const html = ({ today: vToday, order: vOrder, write: vWrite, speak: vSpeak, mock: vMock, drill: vDrill, read: vRead, export: vExport, setup: vSetup })[s]();
   $("#app").innerHTML = html;
   after[s] && after[s]();
 }
@@ -98,6 +98,7 @@ const TASKS = [
   { id: "or", t: "排序 · paragraph ordering", s: "2 passages", m: 15, go: "order" },
   { id: "wr", t: "写作 · one task + rewrite", s: "Writing counter: timer, pictures, templates", m: 25, go: "counter" },
   { id: "sp", t: "口语 · 3 tasks with redo", s: "Record, review, try again", m: 25, go: "speak" },
+  { id: "dr", t: "弱项 · weak-spot drill", s: "Homophones, word order, 地/得, collocations, characters", m: 5, go: "drill" },
   { id: "sh", t: "Shadowing", s: "Play a passage, speak along at 0.8×", m: 10, go: "speak" },
   { id: "rd", t: "阅读", s: "Any shelf, tap words to look up", m: 15, go: "read" },
   { id: "bk", t: "Back up to Files", s: "Keeps your work safe", m: 1, go: "export" },
@@ -128,7 +129,7 @@ function vToday() {
      <div class="h">Today's checklist <span>${done.length} of ${TASKS.length} · ${mins} / ${total} min</span></div>
      <div class="bar"><i style="transform:scaleX(${done.length / TASKS.length})"></i></div>
      ${TASKS.map(t => `<div class="task ${d[t.id] ? "done" : ""}"><button class="tick ${d[t.id] ? "on" : ""}" data-act="tick" data-id="${t.id}" aria-label="Toggle ${esc(t.t)}">${TICK}</button><div class="t han">${t.t}<span>${t.s} · ${t.m} min</span></div>${d[t.id] ? `<span class="muted small">done</span>` : `<button class="go press" data-go="${t.go}">Start</button>`}</div>`).join("")}
-     <p class="muted small" style="margin-top:14px">Items tick themselves when you finish them in each module. Day 6: do one full timed run of each level.</p>
+     <p class="muted small" style="margin-top:14px">Items tick themselves when you finish them in each module. A <a href="#mock">full HSKK mock</a> also ticks 口语.</p>
    </section><aside class="side">
      <div><div class="h">6 offline days</div><div class="days">${days.map((x, i) => `<div class="dayc ${i === todayIdx ? "today" : ""}">${ring(x.p, i === todayIdx)}${x.label}</div>`).join("")}</div></div>
      <div class="stats"><div><b>${streak}</b><span>day streak</span></div><div><b>${tripMins}</b><span>minutes this trip</span></div><div><b>${ATT.length}</b><span>attempts</span></div></div>
@@ -338,18 +339,21 @@ async function writeCheck() {
 
 /* ================= speaking ================= */
 const SP_TASKS = [
-  ["h4p1", "HSK 4 · Part 1", "Listen and repeat", "repeat"], ["h4p2", "HSK 4 · Part 2", "Describe the pictures", "picture"], ["h4p3", "HSK 4 · Part 3", "Answer a question", "question"],
-  ["h5p1", "HSK 5 · Part 1", "Listen and retell", "retell"], ["h5p2", "HSK 5 · Part 2", "Pictures → a story", "picture"], ["h5p3", "HSK 5 · Part 3", "Answer an opinion question", "question"]];
-const SP_TIME = { h4p1: [0, 45, false], h4p2: [60, 90, false], h4p3: [120, 90, false], h5p1: [0, 90, true], h5p2: [180, 120, true], h5p3: [210, 150, true] };
+  ["h4p1", "HSK 4 · Part 1", "Listen and retell", "retell"], ["h4p2", "HSK 4 · Part 2", "Picture talk 看图说话", "picture"], ["h4p3", "HSK 4 · Part 3", "Answer a question", "question"],
+  ["h5p1", "HSK 5 · Part 1", "Listen and retell", "retell"], ["h5p2", "HSK 5 · Part 2", "Picture talk 看图说话", "picture"], ["h5p3", "HSK 5 · Part 3", "Answer an opinion question", "question"]];
+// [prep, answer] in seconds, from the official HSK 3.0 speaking samples (HSKK 4 and 5).
+const SP_TIME = { h4p1: [0, 40], h4p2: [180, 120], h4p3: [210, 120], h5p1: [0, 90], h5p2: [180, 120], h5p3: [210, 150] };
+// Part 3: start 总之 at 2:10 of 2:30 (class rule), scaled to the answer length.
+const zongzhiAt = ans => Math.round(ans * 130 / 150);
 function spItems(task) {
-  if (task === "h4p2" || task === "h5p2") return Object.keys(C.writing.h5p1_models).sort().map(n => ({ id: "pic-" + n, pic: n, model: C.writing.h5p1_models[n], modelAudio: "audio/pic-" + n + ".mp3" }));
+  if (task === "h4p2" || task === "h5p2") return C.speaking.pictures.filter(x => x.task === task);
   return C.speaking.items.filter(x => x.task === task).map(x => ({ ...x, audio: "audio/" + x.id + ".mp3", modelAudio: x.model ? "audio/" + x.id + "-model.mp3" : null }));
 }
 function newSpeak(task, idx) {
   task = task || kv("spTask", "h5p1"); const items = spItems(task), done = kv("spDone", {});
   if (idx == null) { idx = items.findIndex(x => !done[task + x.id]); if (idx < 0) idx = 0; }
   const kind = SP_TASKS.find(t => t[0] === task)[3];
-  S.sp = { task, kind, idx, item: items[idx], phase: kind === "repeat" || kind === "retell" ? "listen" : "prep", left: SP_TIME[task][0], takes: [], dict: "", reveal: false, self: [false, false, false, false, false], attemptId: "s-" + Date.now() };
+  S.sp = { task, kind, idx, item: items[idx], phase: kind === "retell" ? "listen" : "prep", left: SP_TIME[task][0], takes: [], dict: "", notes: "", reveal: false, self: [false, false, false, false, false], attemptId: "s-" + Date.now() };
 }
 let rec = null;
 async function startRecording() {
@@ -374,7 +378,8 @@ function stopRecording(discard) {
 async function spBeginAnswer() {
   const sp = S.sp; stopTick(); player.pause();
   sp.phase = "answer"; sp.left = SP_TIME[sp.task][1]; sp.recOK = await startRecording(); render();
-  tickTimer = setInterval(() => { sp.left--; const el = $("#sptime"); if (el) { el.textContent = fmt(sp.left); if (sp.left <= 15) el.classList.add("low"); } if (sp.left <= 0) spFinish(); }, 1000);
+  const cue = sp.kind === "question" ? sp.left - zongzhiAt(sp.left) : -1;
+  tickTimer = setInterval(() => { sp.left--; const el = $("#sptime"); if (el) { el.textContent = fmt(sp.left); if (sp.left <= 15) el.classList.add("low"); } if (sp.left === cue) { const c = $("#spcue"); if (c) c.hidden = false; } if (sp.left <= 0) spFinish(); }, 1000);
 }
 function spBeginPrep() { const sp = S.sp; stopTick(); sp.phase = "prep"; sp.left = SP_TIME[sp.task][0]; sp.prepStarted = false; render(); }
 function startPrepTimer() {
@@ -392,56 +397,64 @@ async function spFinish() {
   render();
 }
 function keyHits(t) { return (S.sp.item.keys || []).map(([, re]) => new RegExp(re).test(t)); }
-function matchPct(target, said) {
-  const a = [...target.replace(/[^一-鿿]/g, "")], b = [...said.replace(/[^一-鿿]/g, "")]; if (!a.length) return { pct: 0, html: "" };
-  const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
-  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-  const hit = new Array(m).fill(false); let i = 0, j = 0; while (i < m && j < n) { if (a[i] === b[j]) { hit[i] = true; i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++; }
-  return { pct: Math.round(hit.filter(Boolean).length / m * 100), html: a.map((c, k) => hit[k] ? esc(c) : `<span class="x">${esc(c)}</span>`).join("") };
-}
 async function spSave() {
   const sp = S.sp, hits = keyHits(sp.dict);
-  await DB.put("attempts", { id: sp.attemptId, type: "speaking", task: sp.task, itemId: sp.item.id, prompt: sp.item.text || ("picture set " + sp.item.pic), at: Date.now(), takes: sp.takes.map(t => ({ n: t.n, at: t.at, dur: Math.round(t.dur), blobId: t.blobId || null, size: t.size || 0 })), transcript: sp.dict, keyPoints: sp.item.keys ? hits.filter(Boolean).length + "/" + hits.length : null, self: sp.self, exported: false });
+  await DB.put("attempts", { id: sp.attemptId, type: "speaking", task: sp.task, itemId: sp.item.id, prompt: sp.item.text || ("picture set " + sp.item.pic + " · " + sp.item.title), at: Date.now(), notes: sp.notes, takes: sp.takes.map(t => ({ n: t.n, at: t.at, dur: Math.round(t.dur), blobId: t.blobId || null, size: t.size || 0 })), transcript: sp.dict, keyPoints: sp.item.keys ? hits.filter(Boolean).length + "/" + hits.length : null, self: sp.self, exported: false });
   await refreshAttempts();
+}
+function notesBox(id, val, label) {
+  return `<div class="h" style="margin-top:22px">${label || "Prep notes · typed, never paper"}</div>
+    <textarea class="dict notes" id="${id}" lang="zh-CN" aria-label="Prep notes" placeholder="图1 …　图2 …　图3 …">${esc(val || "")}</textarea>`;
+}
+function picTplHTML(task, it, open) {
+  const T = C.speaking.pictureTemplates[task]; if (!T) return "";
+  return `<details class="tpl" ${open ? "open" : ""}><summary><span class="han">说话模板</span> · ${esc(T.name)}</summary>
+    <p class="muted small" style="margin:8px 0 12px">${esc(T.idea)}</p>
+    ${T.steps.map((st, i) => `<div class="tstep"><div class="tl"><b class="han">${i + 1}. ${esc(st.label)}</b> <span class="muted small">${esc(st.en)}</span></div>${st.frames.map(f => `<div class="tf han">${esc(f)}</div>`).join("")}</div>`).join("")}
+    <ul class="small muted" style="padding-left:18px;margin:12px 0 4px">${T.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details>
+    ${it.outline ? `<details class="tpl"><summary>Key words for this set · <span class="han">${esc(it.title)}</span></summary>${it.outline.map((o, i) => `<div class="tstep"><div class="tl"><b>图${i + 1}</b></div><div class="tf han">${esc(o)}</div></div>`).join("")}</details>` : ""}`;
 }
 function vSpeak() {
   if (!C.speaking) return topBar("口语") + `<main class="page wrap col"><p>Loading…</p></main>`;
   if (!S.sp) newSpeak();
-  const sp = S.sp, it = sp.item, task = SP_TASKS.find(t => t[0] === sp.task), [prep, ans, verified] = SP_TIME[sp.task], items = spItems(sp.task);
-  const steps = (sp.kind === "repeat" || sp.kind === "retell" ? [["listen", "Listen"], ["answer", "Answer"], ["review", "Review"]] : [["prep", "Prepare"], ["answer", "Answer"], ["review", "Review"]]);
+  const sp = S.sp, it = sp.item, task = SP_TASKS.find(t => t[0] === sp.task), [prep, ans] = SP_TIME[sp.task], items = spItems(sp.task);
+  const steps = (sp.kind === "retell" ? [["listen", "Listen"], ["answer", "Answer"], ["review", "Review"]] : [["prep", "Prepare"], ["answer", "Answer"], ["review", "Review"]]);
   const si = steps.findIndex(s => s[0] === sp.phase);
-  const head = `<button class="pill press" data-act="sptask"><b>${task[1]}</b>${task[2]} · ${prep ? "prep " + fmt(prep) + " · " : ""}answer ${fmt(ans)}${verified ? "" : " (check)"} ▾</button>
+  const head = `<button class="pill press" data-act="sptask"><b>${task[1]}</b>${task[2]} · ${prep ? "prep " + fmt(prep) + " · " : ""}answer ${fmt(ans)} ▾</button>
+   <a class="quiet press" href="#mock" style="margin-left:6px">Full mock →</a>
    <div class="steps">${steps.map(([k, l], i) => `<span class="${i === si ? "on" : i < si ? "done" : ""}">${i < si ? "✓ " : ""}${l}</span>`).join("")}</div>`;
   const rate = kv("rate", 0.9);
   const speed = `<div class="chips" style="justify-content:center;align-items:center"><span class="muted small">Speed</span>${[0.8, 0.9, 1].map(r => `<button class="chip press" aria-pressed="${rate === r}" data-act="rate" data-r="${r}" style="font-size:12.5px;padding:5px 10px">${r === 1 ? "1.0× exam" : r + "×"}</button>`).join("")}</div>`;
   let body = "";
-  if (sp.phase === "listen") body = `<div class="stage"><h2>${sp.kind === "retell" ? "Listen once, then retell it in your own words." : "Listen, then repeat it as closely as you can."}</h2><p>It plays once, like the exam. The text stays hidden until you've answered. Recording starts when it ends.</p>
+  if (sp.phase === "listen") body = `<div class="stage"><h2>Listen once, then retell it in your own words.</h2><p>It plays once, like the exam. The text stays hidden until you've answered. Recording starts when it ends.</p>
     <button class="ring press" data-act="spplay">▶ Play</button>${speed}<button class="quiet press" data-act="spanswer">Skip to answer →</button></div>`;
   if (sp.phase === "prep") body = `<div class="stage">${it.pic ? `<img src="pics/${it.pic}.jpg" alt="Picture set ${it.pic}" style="max-width:min(520px,100%);border-radius:14px">` : `<div class="question">${esc(it.text)}</div>`}
-    <p>${it.pic ? (sp.task === "h5p2" ? "Tell the story: who, where, what happened, how it ended." : "Describe what you see: the scene, the people, what they're doing.") : "Plan: view → reason 1 + example → reason 2 → closing line."}</p>
+    <p>${it.pic ? "Tell it as a story: who, where, one main action per picture, how it ended. Key words only in the box." : "Plan: view → reason + a concrete example → 总之 + what you'll do. Key words only."}</p>
     <div class="big-time" id="sptime">${fmt(sp.left)}</div><div class="muted small">preparation</div>
-    <div style="display:flex;gap:10px">${it.audio ? `<button class="btn ghost press" data-act="spq">▶ Hear the question</button>` : ""}<button class="btn press" data-act="spanswer">Start answering now</button></div></div>`;
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${it.audio ? `<button class="btn ghost press" data-act="spq">▶ Hear the question</button>` : ""}<button class="btn press" data-act="spanswer">Start answering now</button></div></div>
+    <div class="col">${notesBox("spnotes", sp.notes)}${it.pic ? picTplHTML(sp.task, it) : ""}</div>`;
   if (sp.phase === "intro") body = "";
   if (sp.phase === "answer") body = `<div class="stage">${it.pic ? `<img src="pics/${it.pic}.jpg" alt="" style="max-width:min(360px,80%);border-radius:12px">` : sp.kind === "question" ? `<div class="question" style="font-size:20px">${esc(it.text)}</div>` : ""}
     <p>${sp.recOK ? "Recording · stops by itself at 0:00" : "Not recording (no microphone). Speak anyway; the timer still runs."}</p>
-    <div class="big-time ${sp.left <= 15 ? "low" : ""}" id="sptime">${fmt(sp.left)}</div><button class="ring ${sp.recOK ? "rec" : ""} press" data-act="spstop">Stop</button></div>`;
+    <div class="big-time ${sp.left <= 15 ? "low" : ""}" id="sptime">${fmt(sp.left)}</div>${sp.kind === "question" ? `<div class="cue" id="spcue" hidden>Start 总之 now</div>` : ""}<button class="ring ${sp.recOK ? "rec" : ""} press" data-act="spstop">Stop</button>
+    ${sp.notes.trim() ? `<div class="notes-ro han">${esc(sp.notes)}</div>` : ""}</div>`;
   if (sp.phase === "review") {
     const hits = keyHits(sp.dict), last = sp.takes[sp.takes.length - 1], cpm = last && last.dur > 5 ? Math.round(zhCount(sp.dict) / (last.dur / 60)) : 0;
-    const mp = sp.kind === "repeat" && sp.dict ? matchPct(it.text, sp.dict) : null;
     const showText = it.text && sp.kind !== "question";
     body = `<div class="review"><section>
       <div class="h">Your takes <span>kept on this iPad</span></div>
       ${sp.takes.map(t => `<div class="take"><button class="pl press" data-act="spplaytake" data-n="${t.n}" ${t.blobId ? "" : "disabled"} aria-label="Play take ${t.n}">▶</button><div><b style="font-size:15px">Take ${t.n}</b><div class="meta">${fmt(t.dur)}${t.blobId ? "" : " · no recording"}</div></div><span class="meta">${new Date(t.at).toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" })}</span></div>`).join("")}
       <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn press" data-act="spagain">Try again · take ${sp.takes.length + 1}</button>${sp.takes.filter(t => t.blobId).length > 1 ? `<button class="btn ghost press" data-act="spboth">Play takes back to back</button>` : ""}</div>
       ${showText ? `<div class="h" style="margin-top:28px">Passage <button class="quiet press" data-act="spreveal" style="padding:0">${sp.reveal ? "Hide" : "Show"}</button></div><p class="han ${sp.reveal ? "" : "hidden-text"}" style="font-size:18px;line-height:1.85;margin:0">${esc(it.text)}</p>` : ""}
-      ${it.pic ? `<img src="pics/${it.pic}.jpg" alt="" style="margin-top:22px;border-radius:12px;max-width:360px">` : ""}
+      ${it.pic ? `<img src="pics/${it.pic}.jpg" alt="" style="margin-top:22px;border-radius:12px;max-width:min(360px,100%)">` : ""}
+      ${sp.notes.trim() ? `<div class="h" style="margin-top:22px">Your prep notes</div><div class="notes-ro han" style="text-align:left">${esc(sp.notes)}</div>` : ""}
+      ${it.pic ? picTplHTML(sp.task, it, true) : ""}
       ${it.model ? `<details style="margin-top:22px"><summary style="cursor:pointer;font-weight:600">Model answer</summary><p class="model" style="font-size:17px">${esc(it.model)}</p>${it.modelAudio ? `<button class="quiet press" data-act="spmodel" style="padding-left:0">▶ Listen to it</button>` : ""}</details>` : ""}
     </section><section>
       <div class="h">Dictation check <span>tap the keyboard mic, say it again</span></div>
       <textarea class="dict" id="spdict" lang="zh-CN" aria-label="Dictated transcript" placeholder="🎤 Use the Chinese keyboard's mic and say your answer again">${esc(sp.dict)}</textarea>
-      <div class="nums">${it.keys ? `<div><b id="spkp">${hits.filter(Boolean).length}/${hits.length}</b><span>key points</span></div>` : ""}<div><b id="spcpm">${cpm}</b><span>characters / min</span></div>${sp.kind === "repeat" ? `<div><b id="spmatch">${mp ? mp.pct + "%" : "–"}</b><span>match</span></div>` : ""}</div>
+      <div class="nums">${it.keys ? `<div><b id="spkp">${hits.filter(Boolean).length}/${hits.length}</b><span>key points</span></div>` : ""}<div><b id="spcpm">${cpm}</b><span>characters / min</span></div></div>
       ${it.keys ? `<div class="kp" id="spkps" style="margin-top:12px">${it.keys.map(([k], i) => `<div><span class="${hits[i] ? "y" : "n"}">${hits[i] ? "✓" : "–"}</span><span class="han">${esc(k)}</span></div>`).join("")}</div>` : ""}
-      ${sp.kind === "repeat" ? `<div class="diff" id="spdiff" style="margin-top:12px">${mp ? mp.html : ""}</div>` : ""}
       <p class="muted small" style="margin-top:12px">If dictation understood you, an examiner will.</p>
       <div class="h" style="margin-top:22px">Self-check</div>
       <div class="selfcheck">${["Finished in time", "No long silences", "Followed the structure", "2+ connectors", "Gave an example / the point"].map((t, i) => `<button data-act="spself" data-i="${i}"><span class="tick ${sp.self[i] ? "on" : ""}">${TICK}</span>${t}</button>`).join("")}</div>
@@ -452,13 +465,13 @@ function vSpeak() {
 }
 after.speak = () => {
   if (S.sp && S.sp.phase === "prep" && !tickTimer) { S.sp.prepStarted = false; startPrepTimer(); }
+  const nb = $("#spnotes"); if (nb) nb.addEventListener("input", () => { S.sp.notes = nb.value; });
   const ta = $("#spdict"); if (!ta) return;
   const upd = () => {
     const sp = S.sp; sp.dict = ta.value; const hits = keyHits(ta.value), last = sp.takes[sp.takes.length - 1];
     if ($("#spkp")) $("#spkp").textContent = hits.filter(Boolean).length + "/" + hits.length;
     if ($("#spcpm")) $("#spcpm").textContent = last && last.dur > 5 ? Math.round(zhCount(ta.value) / (last.dur / 60)) : 0;
     document.querySelectorAll("#spkps div span:first-child").forEach((s, i) => { s.className = hits[i] ? "y" : "n"; s.textContent = hits[i] ? "✓" : "–"; });
-    if (sp.kind === "repeat") { const m = matchPct(sp.item.text, ta.value); $("#spmatch").textContent = ta.value ? m.pct + "%" : "–"; $("#spdiff").innerHTML = ta.value ? m.html : ""; }
   };
   ta.addEventListener("input", upd); ta.addEventListener("blur", () => spSave());
 };
@@ -469,6 +482,346 @@ async function playTake(n, then) {
   const url = URL.createObjectURL(row.blob); takeURLs.push(url);
   player.pause(); player.src = url; player.playbackRate = 1; player.onended = then || null; player.play().catch(() => { });
 }
+
+/* ================= full HSKK mock ================= */
+// Real order and timings (official HSK 3.0 speaking samples): identity → retell ×2 → picture ×1 → questions ×2.
+const MOCK_LV = { 4: { label: "HSKK 4", retell: "h4p1", pic: "h4p2", q: "h4p3", mins: 20 }, 5: { label: "HSKK 5", retell: "h5p1", pic: "h5p2", q: "h5p3", mins: 23 } };
+const PARTS = ["身份确认 · Identity", "第一部分 · 听后复述", "第二部分 · 看图说话", "第三部分 · 回答问题"];
+const PART_CN = ["", "第一部分", "第二部分", "第三部分"];
+const ID_QS = [["你叫什么名字？", "Answer, don't repeat: 我叫……"], ["你是哪国人？", "我是柬埔寨人。"], ["你的准考证号码后五位是多少？", "Read it off the ticket: 我的准考证号码后五位是……"]];
+const ID_ANS = 15, PAUSE_MAX = 5;
+let M = null;
+
+function mockPick(task, n) {
+  const seen = kv("mockSeen", {}), pool = spItems(task);
+  return shuffle(pool).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0)).slice(0, n);
+}
+function mockSteps(level) {
+  const L = MOCK_LV[level], digits = Array.from({ length: 5 }, () => Math.floor(Math.random() * 10)).join("");
+  const st = ID_QS.map(([q, hint], i) => ({ kind: "id", part: 0, label: "身份 " + (i + 1), prompt: q, hint, digits: i === 2 ? digits : null, ans: ID_ANS }));
+  mockPick(L.retell, 2).forEach((it, i) => st.push({ kind: "retell", part: 1, label: `第${i + 1}题 · 听后复述`, task: L.retell, item: it, prompt: it.text, ans: SP_TIME[L.retell][1] }));
+  mockPick(L.pic, 1).forEach(it => st.push({ kind: "picture", part: 2, label: "第3题 · 看图说话", task: L.pic, item: it, prompt: "picture set " + it.pic + " · " + it.title, prep: SP_TIME[L.pic][0], ans: SP_TIME[L.pic][1] }));
+  mockPick(L.q, 2).forEach((it, i) => st.push({ kind: "question", part: 3, label: `第${i + 4}题 · 回答问题`, task: L.q, item: it, prompt: it.text, prep: SP_TIME[L.q][0], ans: SP_TIME[L.q][1], cue: zongzhiAt(SP_TIME[L.q][1]) }));
+  return st.map(s => ({ ...s, notes: "" }));
+}
+
+async function mockStart(level) {
+  // Everything that needs the tap (audio unlock, AudioContext) happens before the first await.
+  const steps = mockSteps(level);
+  M = { level, id: "m-" + Date.now(), at: Date.now(), steps, i: -1, phase: "start", running: true, takes: [], recOK: false, silOK: false };
+  try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { M.ctx = new AC(); M.ctx.resume().catch(() => { }); } } catch (e) { }
+  try { const first = steps.find(s => s.item && s.item.audio); if (first) { player.muted = true; player.src = first.item.audio; const p = player.play(); if (p) p.then(() => { player.pause(); player.muted = false; }).catch(() => { player.muted = false; }); } } catch (e) { player.muted = false; }
+  render();
+  const m = M;
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+    try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); if (M !== m) { stream.getTracks().forEach(t => t.stop()); return; } M.stream = stream; M.recOK = true; } catch (e) { if (M !== m) return; M.recOK = false; }
+  }
+  if (M !== m) return;
+  if (M.recOK && M.ctx) {
+    try { const src = M.ctx.createMediaStreamSource(M.stream); M.an = M.ctx.createAnalyser(); M.an.fftSize = 1024; src.connect(M.an); M.buf = new Uint8Array(M.an.fftSize); M.silOK = true; } catch (e) { M.silOK = false; }
+  }
+  try { if (navigator.wakeLock) { const wl = await navigator.wakeLock.request("screen"); if (M !== m) { wl.release().catch(() => { }); return; } M.wake = wl; } } catch (e) { }
+  if (M !== m) return;
+  if (!M.recOK) toast("No microphone: the mock runs on timers, nothing is recorded");
+  mockEnter(0);
+}
+function mockEnter(i) {
+  const s = M.steps[i], prev = M.steps[i - 1]; M.i = i; stopTick();
+  if (s.part > 0 && (!prev || prev.part !== s.part)) { M.phase = "card"; render(); M.cardT = setTimeout(() => M && M.i === i && mockPhase(), 2500); return; }
+  mockPhase();
+}
+function mockPhase() {
+  const s = M.steps[M.i];
+  if (s.kind === "id") return mockAnswer();
+  if (s.kind === "retell") {
+    M.phase = "listen"; M.needTap = false; render();
+    mockPlay(s.item.audio, () => { if (M && M.phase === "listen") mockAnswer(); });
+    return;
+  }
+  M.phase = "prep"; M.end = Date.now() + s.prep * 1000; render();
+  if (s.kind === "question" && s.item.audio) mockPlay(s.item.audio, null, true);
+  tickTimer = setInterval(mockTick, 200);
+}
+function mockPlay(src, onEnd, quiet) {
+  try {
+    player.pause(); player.muted = false; player.src = src; player.playbackRate = 1; player.onended = onEnd || null;
+    const p = player.play(); if (p) p.catch(() => { if (quiet || !M) return; M.needTap = true; render(); });
+  } catch (e) { }
+}
+function beep() {
+  try { const c = M && M.ctx; if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); } catch (e) { }
+}
+function mockAnswer() {
+  const s = M.steps[M.i]; stopTick(); player.pause();
+  M.phase = "answer"; M.end = Date.now() + s.ans * 1000; M.recStart = Date.now();
+  M.sil = { quiet: 0, floor: 1, pauses: 0, warned: false, flat: 0, live: false, last: Date.now() }; M.cueOn = false;
+  if (M.ctx && M.ctx.state !== "running") M.ctx.resume().catch(() => { });
+  beep();
+  if (M.recOK) {
+    try {
+      const type = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+      const mr = new MediaRecorder(M.stream, type ? { mimeType: type } : undefined), chunks = [];
+      mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      M.mr = { mr, chunks, type: mr.mimeType || type || "audio/mp4" }; mr.start(1000);
+    } catch (e) { M.mr = null; }
+  }
+  render(); tickTimer = setInterval(mockTick, 200);
+}
+function mockLevel() {
+  // RMS of the mic signal, or null when the analyser gives nothing usable.
+  if (!M.an) return null;
+  M.an.getByteTimeDomainData(M.buf); let sum = 0, dev = 0;
+  for (let k = 0; k < M.buf.length; k++) { const v = (M.buf[k] - 128) / 128; sum += v * v; if (M.buf[k] !== 128) dev = 1; }
+  return dev ? Math.sqrt(sum / M.buf.length) : 0;
+}
+function mockTick() {
+  if (!M) return stopTick();
+  const s = M.steps[M.i], now = Date.now(), left = Math.max(0, Math.ceil((M.end - now) / 1000)), el = $("#mtime");
+  if (el) { el.textContent = fmt(left); el.classList.toggle("low", M.phase === "answer" && left <= Math.min(15, s.ans / 3)); }
+  if (M.phase === "answer") {
+    const dt = now - M.sil.last; M.sil.last = now;
+    if (s.cue && !M.cueOn && s.ans - left >= s.cue) { M.cueOn = true; const c = $("#mcue"); if (c) c.hidden = false; }
+    if (M.silOK) {
+      const rms = mockLevel(), bar = $("#mlevel i");
+      if (rms === null || rms === 0) { M.sil.flat += dt; if (M.sil.flat > 2500 && !M.sil.live) { M.silOK = false; const n = $("#mpause"); if (n) { n.hidden = false; n.className = "pausewarn off"; n.textContent = "Pause warning is off: no mic level on this device"; } } }
+      else {
+        M.sil.live = true;
+        if (bar) bar.style.transform = `scaleX(${Math.min(1, rms * 6)})`;
+        M.sil.floor = rms < M.sil.floor ? rms : M.sil.floor + (rms - M.sil.floor) * 0.002;
+        const speaking = rms > Math.max(0.015, M.sil.floor * 3);
+        if (speaking) { M.sil.quiet = 0; if (M.sil.warned) { M.sil.warned = false; const n = $("#mpause"); if (n) n.hidden = true; } }
+        else {
+          M.sil.quiet += dt;
+          if (M.sil.quiet > PAUSE_MAX * 1000 && !M.sil.warned) { M.sil.warned = true; M.sil.pauses++; const n = $("#mpause"); if (n) { n.hidden = false; n.className = "pausewarn"; n.textContent = "Pause over 5 s · keep talking"; } }
+        }
+      }
+    }
+  }
+  if (now >= M.end) { stopTick(); if (M.phase === "prep") mockAnswer(); else if (M.phase === "answer") mockFinish(true); }
+}
+async function mockStopRec(discard) {
+  const r = M && M.mr; if (!r) return null; M.mr = null;
+  return new Promise(res => {
+    r.mr.onstop = () => res(discard ? null : new Blob(r.chunks, { type: r.type }));
+    try { r.mr.stop(); } catch (e) { res(null); }
+  });
+}
+async function mockFinish(cut) {
+  if (!M || M.phase !== "answer" || M.saving) return; M.saving = true; stopTick();
+  const m = M, s = m.steps[m.i], dur = Math.min(s.ans, (Date.now() - m.recStart) / 1000);
+  s.dur = Math.round(dur); s.cut = !!cut; s.pauses = m.silOK ? m.sil.pauses : null;
+  const blob = await mockStopRec(false);
+  if (blob && blob.size) { s.blobId = m.id + "-" + m.i; s.size = blob.size; await DB.put("blobs", { id: s.blobId, blob, type: blob.type, size: blob.size }); }
+  if (M !== m) return;
+  await mockSave(false);
+  if (M !== m) return;
+  M.saving = false;
+  if (M.i + 1 < M.steps.length) mockEnter(M.i + 1); else mockDone();
+}
+function mockRecord(complete) {
+  const st = M.steps.filter(s => s.dur != null);
+  return { id: M.id, type: "mock", task: "hskk" + M.level, prompt: MOCK_LV[M.level].label + " full mock", at: M.at, complete,
+    takes: st.map((s, n) => ({ n: n + 1, at: M.at, dur: s.dur, blobId: s.blobId || null, size: s.size || 0, label: s.label })),
+    steps: st.map(s => ({ kind: s.kind, part: s.part, label: s.label, task: s.task || null, itemId: s.item ? s.item.id : null, pic: s.item && s.item.pic || null, prompt: s.prompt, digits: s.digits || null, notes: s.notes, ans: s.ans, dur: s.dur, cut: s.cut, pauses: s.pauses, blobId: s.blobId || null })),
+    exported: false };
+}
+async function mockSave(complete) { if (!M || !M.steps.some(s => s.dur != null)) return; await DB.put("attempts", mockRecord(complete)); await refreshAttempts(); }
+function mockRelease() {
+  if (!M) return;
+  stopTick(); clearTimeout(M.cardT); player.onended = null;
+  if (M.stream) M.stream.getTracks().forEach(t => t.stop());
+  if (M.ctx) M.ctx.close().catch(() => { });
+  if (M.wake) M.wake.release().catch(() => { });
+}
+async function mockDone() {
+  const seen = kv("mockSeen", {}); M.steps.forEach(s => { if (s.item) seen[s.item.id] = (seen[s.item.id] || 0) + 1; }); kvSet("mockSeen", seen);
+  await mockSave(true); markDone("sp");
+  mockRelease(); S.mockView = M.id; M = null; render(); window.scrollTo(0, 0);
+}
+function mockAbort() {
+  if (!M) return;
+  const m = M; mockStopRec(true); mockRelease(); M = null;
+  if (m.steps.some(s => s.dur != null)) toast("Mock stopped. Finished answers are saved.");
+}
+
+function mockStage() {
+  const s = M.steps[M.i], L = MOCK_LV[M.level], n = M.steps.length;
+  const head = `<div class="mhead"><span><b>${L.label}</b> · ${s ? PARTS[s.part] : "Starting"}</span><span class="muted">${M.i + 1 > 0 ? (M.i + 1) + " / " + n : ""}</span></div><div class="bar"><i style="transform:scaleX(${Math.max(0, M.i) / n})"></i></div>`;
+  if (M.phase === "start") return head + `<div class="stage"><h2>Getting the microphone ready…</h2><p>Allow the microphone if Safari asks.</p></div>`;
+  if (M.phase === "card") return head + `<div class="stage" style="padding-top:70px"><div class="question">现在开始${PART_CN[s.part]}</div><p>${PARTS[s.part].split(" · ")[1]}. ${s.part === 1 ? "No prep: you answer straight after the recording." : "Typed prep first, then the answer."}</p></div>`;
+  const recLine = M.recOK ? (M.mr ? "● Recording · stops hard at 0:00" : "Recording failed for this answer. Keep going.") : "Not recording (no microphone). Speak anyway; the timer still runs.";
+  const picture = it => `<img src="pics/${it.pic}.jpg" alt="Picture set ${it.pic}" class="mpic">`;
+  const quit = `<button class="quiet press" data-act="mquit" style="margin-top:6px">Quit mock</button>`;
+  if (M.phase === "listen") return head + `<div class="stage"><div class="muted small">${esc(s.label)}</div><h2>Listen. It plays once.</h2><p>Recording starts with a beep when it ends: ${fmt(s.ans)} to retell it.</p>
+    ${M.needTap ? `<button class="ring press" data-act="mplay">▶ Play</button>` : `<div class="ring" aria-live="polite">Playing…</div>`}<button class="quiet press" data-act="manswer">Skip to answer →</button>${quit}</div>`;
+  if (M.phase === "prep") return head + `<div class="stage" style="padding-bottom:8px"><div class="muted small">${esc(s.label)}</div>${s.kind === "picture" ? picture(s.item) : `<div class="question">${esc(s.item.text)}</div>`}
+    <div class="big-time" id="mtime">${fmt((M.end - Date.now()) / 1000)}</div><div class="muted small">preparation · then ${fmt(s.ans)} to answer</div></div>
+    <div class="col">${notesBox("mnotes", s.notes, "Prep · typed, never paper")}
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">${s.item.audio ? `<button class="btn ghost sm press" data-act="mq">▶ Question again</button>` : ""}<button class="btn sm press" data-act="manswer">Start answering now</button></div>
+    <div style="text-align:center">${quit}</div></div>`;
+  // answer
+  const top = s.kind === "id" ? `<div class="question">${esc(s.prompt)}</div><p>${esc(s.hint)}</p>${s.digits ? `<div class="digits">${s.digits.split("").join(" ")}</div><p class="small">Practice number. Read 1 as yāo: 我的准考证号码后五位是……</p>` : ""}`
+    : s.kind === "picture" ? picture(s.item) : s.kind === "question" ? `<div class="question" style="font-size:21px">${esc(s.item.text)}</div>` : `<h2>Retell it in your own words</h2><p>Who did what, how they felt, then time and place.</p>`;
+  return head + `<div class="stage"><div class="muted small">${esc(s.label)}</div>${top}
+    <div class="big-time ${(M.end - Date.now()) / 1000 <= Math.min(15, s.ans / 3) ? "low" : ""}" id="mtime">${fmt((M.end - Date.now()) / 1000)}</div>
+    ${s.cue ? `<div class="cue" id="mcue" ${M.cueOn ? "" : "hidden"}>Start 总之 now</div>` : ""}
+    <div class="pausewarn" id="mpause" hidden></div>
+    <div class="mlevel" id="mlevel" ${M.recOK && M.silOK ? "" : "hidden"}><i></i></div>
+    <p class="small">${recLine}</p>
+    ${s.notes && s.notes.trim() ? `<div class="notes-ro han">${esc(s.notes)}</div>` : ""}
+    <button class="quiet press" data-act="mdone">I'm done → next</button>${quit}</div>`;
+}
+function mockHome() {
+  const past = ATT.filter(a => a.type === "mock").sort((a, b) => b.at - a.at);
+  return `<h1>Full HSKK mock</h1><p class="lede">The real test in order, with the real timings. One go, no pausing.</p>
+    <div class="ex-actions">${[4, 5].map(l => `<button class="ex-act ${l === 5 ? "primary" : ""} press" data-act="mstart" data-l="${l}"><b>${MOCK_LV[l].label} · ~${MOCK_LV[l].mins} min</b><span>Retell ${fmt(SP_TIME[MOCK_LV[l].retell][1])} ×2 · picture 3:00 + 2:00 · questions 3:30 + ${fmt(SP_TIME[MOCK_LV[l].q][1])} ×2</span></button>`).join("")}</div>
+    <div class="h">Exam rules it copies</div>
+    <ul class="rules">
+      <li>Starts with the 3 identity questions. Answer them, don't repeat them: 我是柬埔寨人.</li>
+      <li>Each recording <b>stops hard at 0:00</b>. Anything after the limit is lost, like the real test.</li>
+      <li>Part 1 plays once with no prep. Parts 2 and 3: prep is typed in a box, never on paper.</li>
+      <li>Part 3 shows <b>Start 总之 now</b> at ${fmt(zongzhiAt(150))} (HSKK 5) or ${fmt(zongzhiAt(120))} (HSKK 4).</li>
+      <li>A warning shows if you go quiet for more than 5 s (when the device gives a mic level).</li>
+      <li>At the end you can play back every answer. The mock is saved with your attempts and goes into Back up / Export.</li>
+    </ul>
+    <p class="muted small">Use headphones if you can, so the recording doesn't pick up the question audio. Keep the app open: leaving the page stops the mock.</p>
+    ${past.length ? `<div class="h" style="margin-top:26px">Past mocks <span>${past.length}</span></div><div class="list">${past.map(a => `<button data-act="mview" data-id="${a.id}"><span><b>${esc(a.prompt)}</b> <span class="muted small">${a.complete ? "" : "· stopped early"}</span></span><span class="min">${new Date(a.at).toLocaleString("en", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></button>`).join("")}</div>` : ""}`;
+}
+function mockItem(st) { return st.itemId ? (st.task.endsWith("p2") ? C.speaking.pictures : C.speaking.items).find(x => x.id === st.itemId) : null; }
+function mockReview(a) {
+  const cut = a.steps.filter(s => s.cut).length, pauses = a.steps.reduce((x, s) => x + (s.pauses || 0), 0), rec = a.steps.filter(s => s.blobId).length, measured = a.steps.some(s => s.pauses != null);
+  return `<button class="quiet press" data-act="mhome" style="padding-left:0">← All mocks</button>
+    <h1>${esc(a.prompt)}</h1><p class="lede">${new Date(a.at).toLocaleString("en", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${a.complete ? "" : " · stopped early"} · saved with your attempts</p>
+    <div class="nums" style="margin-bottom:16px"><div><b>${rec}/${a.steps.length}</b><span>answers recorded</span></div><div><b>${cut}</b><span>hit the time limit</span></div>${measured ? `<div><b>${pauses}</b><span>pauses over 5 s</span></div>` : ""}</div>
+    ${rec ? `<button class="btn press" data-act="mplayall" data-id="${a.id}">▶ Play all in order</button>` : ""}
+    <div style="margin-top:18px">${a.steps.map((s, i) => { const it = mockItem(s); return `<div class="mrow" id="mrow-${i}">
+      <div class="take" style="border:0;padding:0"><button class="pl press" data-act="mplayone" data-b="${s.blobId || ""}" ${s.blobId ? "" : "disabled"} aria-label="Play ${esc(s.label)}">▶</button>
+        <div><b style="font-size:15px" class="han">${esc(s.label)}</b><div class="meta">${fmt(s.dur)} of ${fmt(s.ans)}${s.cut ? " · cut off at the limit" : ""}${s.pauses ? ` · ${s.pauses} long pause${s.pauses > 1 ? "s" : ""}` : ""}${s.blobId ? "" : " · no recording"}</div></div><span></span></div>
+      ${s.kind === "id" ? `<p class="han mprompt">${esc(s.prompt)}${s.digits ? " · " + s.digits : ""}</p>` : s.kind === "picture" ? `<img src="pics/${s.pic}.jpg" alt="" class="mthumb">` : s.kind === "question" ? `<p class="han mprompt">${esc(s.prompt)}</p>` : `<details><summary class="small" style="cursor:pointer;font-weight:600">Passage you heard</summary><p class="han mprompt">${esc(s.prompt)}</p></details>`}
+      ${s.notes && s.notes.trim() ? `<div class="notes-ro han" style="text-align:left">${esc(s.notes)}</div>` : ""}
+      ${it && it.model ? `<details style="margin-top:8px"><summary class="small" style="cursor:pointer;font-weight:600">Model answer</summary><p class="model" style="font-size:16px">${esc(it.model)}</p></details>` : ""}
+    </div>`; }).join("")}</div>
+    <div class="chips" style="margin-top:20px"><button class="chip press" data-act="mstart" data-l="${a.task.slice(-1)}">Another ${esc(a.prompt.split(" full")[0])} mock</button><button class="chip press" data-go="export">Export queue</button></div>`;
+}
+function vMock() {
+  if (!C.speaking) return topBar("模考") + `<main class="page wrap col"><p>Loading…</p></main>`;
+  let body;
+  if (M) body = mockStage();
+  else { const a = S.mockView && ATT.find(x => x.id === S.mockView); body = a ? mockReview(a) : mockHome(); }
+  return topBar("模考", M ? "" : "Full HSKK mock") + `<main class="page wrap"><div class="${M ? "col" : "wide"}">${body}</div></main>`;
+}
+after.mock = () => {
+  const nb = $("#mnotes"); if (nb && M) { const s = M.steps[M.i]; nb.addEventListener("input", () => { s.notes = nb.value; }); }
+  if (M && (M.phase === "prep" || M.phase === "answer")) mockTick();
+};
+async function playBlob(id, then) {
+  const row = id && await DB.get("blobs", id); if (!row) { toast("Recording not found"); return false; }
+  const url = URL.createObjectURL(row.blob); takeURLs.push(url);
+  player.pause(); player.src = url; player.playbackRate = 1; player.onended = then || null; player.play().catch(() => { }); return true;
+}
+function mockPlayAll(a, k = 0) {
+  const idx = a.steps.findIndex((s, i) => i >= k && s.blobId); if (idx < 0) { document.querySelectorAll(".mrow.on").forEach(x => x.classList.remove("on")); return; }
+  document.querySelectorAll(".mrow.on").forEach(x => x.classList.remove("on"));
+  const row = $("#mrow-" + idx); if (row) { row.classList.add("on"); row.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  playBlob(a.steps[idx].blobId, () => mockPlayAll(a, idx + 1));
+}
+
+/* ================= weak-spot drill ================= */
+// 5-minute rounds from the weak spots in progress.md. Items you miss come back first next time.
+const DRILL_SECS = 300, DRILL_MAX = 30;
+const normZh = t => String(t || "").replace(/[\s，。？！、；：,.?!;:“”"'‘’]/g, "");
+function drillCats() { return [{ id: "mix", zh: "混合", en: "Mixed" }].concat(C.drill.cats); }
+function drillQueue(cat) {
+  const st = kv("drillStats", {}), items = C.drill.items.filter(x => cat === "mix" || x.cat === cat);
+  const score = x => { const v = st[x.id] || [0, 0]; return (v[1] ? v[0] / v[1] : 0.5) * 2 - Math.min(v[1], 5) * 0.12 + Math.random() * 0.7; };
+  const ranked = items.map(x => [score(x), x]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  if (cat !== "mix") return ranked.slice(0, DRILL_MAX);
+  // Mixed: take the top of each set in turn so the round keeps switching.
+  const by = shuffle(C.drill.cats.map(c => ranked.filter(x => x.cat === c.id))), out = [];
+  while (out.length < DRILL_MAX && by.some(l => l.length)) by.forEach(l => { if (l.length && out.length < DRILL_MAX) out.push(l.shift()); });
+  return out;
+}
+function drillStart(cat) {
+  kvSet("drillCat", cat);
+  S.dr = { cat, queue: drillQueue(cat), n: 0, right: 0, misses: [], requeued: {}, end: Date.now() + DRILL_SECS * 1000, timeUp: false, done: false, at: Date.now() };
+  drillNext();
+}
+function drillNext() {
+  const d = S.dr;
+  if (d.timeUp || !d.queue.length) return drillEnd();
+  const it = d.queue.shift();
+  d.cur = { it, opts: it.opts ? shuffle(it.opts) : null, pieces: it.pieces ? shuffle(it.pieces.map((t, k) => ({ t, k }))) : null, built: [], typed: "", answered: false, ok: false, got: "" };
+  render();
+  if (it.cat === "type") { const inp = $("#dtype"); if (inp) setTimeout(() => inp.focus(), 50); }
+}
+function drillAnswer(got) {
+  const d = S.dr, c = d.cur, it = c.it; if (c.answered) return;
+  const ok = it.cat === "order" ? it.ans.some(a => normZh(a) === normZh(got)) : normZh(got) === normZh(it.ans);
+  c.answered = true; c.ok = ok; c.got = got; d.n++;
+  const st = kv("drillStats", {}), v = st[it.id] || [0, 0, 0]; v[1]++; if (!ok) v[0]++; v[2] = Date.now(); st[it.id] = v; kvSet("drillStats", st);
+  if (ok) d.right++;
+  else {
+    d.misses.push({ id: it.id, cat: it.cat, q: it.q || it.pieces.join(" / "), ans: Array.isArray(it.ans) ? it.ans[0] : it.ans, got, why: it.why });
+    if (!d.requeued[it.id]) { d.requeued[it.id] = true; d.queue.splice(Math.min(3, d.queue.length), 0, it); }
+  }
+  render();
+  if (ok) { const n = d.n; setTimeout(() => { if (S.dr === d && d.n === n && d.cur.answered && route() === "drill") drillNext(); }, 900); }
+}
+async function drillEnd() {
+  const d = S.dr; stopTick(); d.done = true;
+  if (d.n) {
+    const cat = drillCats().find(x => x.id === d.cat);
+    await DB.put("attempts", { id: "d-" + d.at, type: "drill", task: d.cat, prompt: "Weak-spot drill · " + cat.en, at: d.at, score: d.right, max: d.n, misses: d.misses.map(({ q, ans, got }) => ({ q, ans, got })), exported: false });
+    await refreshAttempts(); markDone("dr");
+  }
+  render(); window.scrollTo(0, 0);
+}
+function drillQHTML(c) {
+  const it = c.it, fill = it.q ? esc(it.q).replace("____", `<span class="blank">${c.answered ? esc(it.cat === "type" ? (c.ok ? it.ans : c.got || "？") : c.got) : "&nbsp;"}</span>`) : "";
+  const cat = C.drill.cats.find(x => x.id === it.cat);
+  let body = `<div class="muted small"><span class="han">${esc(cat.zh)}</span> · ${esc(cat.how)}</div>`;
+  if (it.cat === "type") body += `<div class="dq">${fill}</div><div class="muted">${esc(it.py)} · ${esc(it.en)}</div>
+    <input class="dtype" id="dtype" lang="zh-CN" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type with the pinyin keyboard" value="${esc(c.typed)}" ${c.answered ? "disabled" : ""}>
+    ${c.answered ? "" : `<div style="display:flex;gap:10px;margin-top:12px"><button class="btn press" style="flex:1" data-act="dcheck">Check</button><button class="btn ghost press" data-act="dskip">Don't know</button></div>`}`;
+  else if (it.cat === "order") body += `<div class="built" aria-label="Your sentence">${c.built.length ? c.built.map((k, j) => `<button class="piece press han" data-act="dunbuild" data-j="${j}" ${c.answered ? "disabled" : ""}>${esc(it.pieces[k])}</button>`).join("") : `<span class="muted small">Tap the pieces below in order</span>`}<span class="han" style="font-size:20px">${c.built.length === it.pieces.length ? "。" : ""}</span></div>
+    <div class="pieces">${c.pieces.map(p => `<button class="piece press han ${c.built.includes(p.k) ? "used" : ""}" data-act="dbuild" data-k="${p.k}" ${c.built.includes(p.k) || c.answered ? "disabled" : ""}>${esc(p.t)}</button>`).join("")}</div>
+    ${c.answered ? "" : `<button class="btn press" data-act="dcheck" style="margin-top:16px;width:100%" ${c.built.length === it.pieces.length ? "" : "disabled"}>Check</button>`}`;
+  else body += `<div class="dq">${fill}</div><div class="dopts">${c.opts.map(o => `<button class="dopt press ${c.answered ? (o === it.ans ? "right" : o === c.got ? "wrong" : "") : ""}" data-act="dpick" data-o="${esc(o)}" ${c.answered ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
+  if (c.answered) {
+    const right = Array.isArray(it.ans) ? it.ans[0] + "。" : it.ans;
+    body += `<div class="fb ${c.ok ? "ok" : "no"}">${c.ok ? `<div style="font-weight:700;color:var(--good)">✓ 对了</div>` : `<div style="font-weight:700;color:var(--bad)">✗ ${c.got ? "Not quite" : "Here it is"}</div><b>${esc(right)}</b>`}<div class="small" style="margin-top:4px">${esc(it.why)}</div></div>
+      ${c.ok ? "" : `<button class="btn press" data-act="dnext" style="margin-top:14px;width:100%">Next →</button>`}`;
+  }
+  return body;
+}
+function vDrill() {
+  if (!C.drill) return topBar("弱项") + `<main class="page wrap col"><p>Loading…</p></main>`;
+  const d = S.dr;
+  if (d && !d.done) {
+    return topBar("弱项", `<span class="timer" id="dtime">${fmt((d.end - Date.now()) / 1000)}</span> · ${d.right}/${d.n}`) + `<main class="page wrap"><div class="col">
+      ${d.timeUp ? `<p class="badge warn" style="margin-top:14px">Time's up · last question</p>` : ""}${drillQHTML(d.cur)}
+      <div style="text-align:center;margin-top:24px"><button class="quiet press" data-act="dstop">End round</button></div></div></main>`;
+  }
+  const st = kv("drillStats", {}), cat0 = kv("drillCat", "mix");
+  const acc = id => { let w = 0, n = 0; C.drill.items.filter(x => id === "mix" || x.cat === id).forEach(x => { const v = st[x.id]; if (v) { w += v[0]; n += v[1]; } }); return n ? Math.round((1 - w / n) * 100) + "% right · " + n + " tries" : "not tried yet"; };
+  const result = d && d.done ? `<div class="vault" style="margin:18px 0 24px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px">${d.right} / ${d.n} right</b><span class="muted small">${d.n ? "saved to your attempts" : ""}</span></div>
+      ${d.misses.length ? `<p style="margin:10px 0 6px">Fix these. They come back first next round:</p>${d.misses.map(m => `<div class="check-row"><span class="han">${esc(m.q)}</span><span class="v han"><b style="color:var(--ink)">${esc(m.ans)}</b>${m.got ? `<br><span class="small">you: ${esc(m.got)}</span>` : ""}</span></div>`).join("")}` : d.n ? `<p style="margin:10px 0 0">Clean round. 很好！</p>` : ""}</div>` : "";
+  return topBar("弱项") + `<main class="page wrap"><div class="col">
+    <h1>Weak-spot drill</h1><p class="lede">Your logged mistakes: typing homophones, HSK 4 word order, 的/地/得, collocations and look-alike characters. Missed items come back first.</p>
+    ${result}
+    <div class="h">Pick a set</div>
+    <div class="list">${drillCats().map(c => `<button data-act="dcat" data-c="${c.id}" aria-pressed="${c.id === cat0}"><span><span class="tick ${c.id === cat0 ? "on" : ""}" style="display:inline-flex;vertical-align:-6px;margin-right:10px">${TICK}</span><span class="han">${esc(c.zh)}</span> <span class="muted">${esc(c.en)}</span></span><span class="min">${acc(c.id)}</span></button>`).join("")}</div>
+    <button class="btn press" data-act="dstart" style="margin-top:20px;width:100%">${d && d.done ? "Another" : "Start a"} 5-minute round</button></div></main>`;
+}
+after.drill = () => {
+  const d = S.dr; if (!d || d.done) return;
+  stopTick(); tickTimer = setInterval(() => {
+    const left = (d.end - Date.now()) / 1000, el = $("#dtime"); if (el) el.textContent = fmt(left);
+    if (left <= 0 && !d.timeUp) { d.timeUp = true; stopTick(); if (d.cur.answered) drillEnd(); else render(); }
+  }, 500);
+  const inp = $("#dtype");
+  if (inp) { inp.addEventListener("input", () => { d.cur.typed = inp.value; }); inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (normZh(inp.value)) drillAnswer(inp.value); } }); }
+};
 
 /* ================= reading ================= */
 const SPINE = ["#2f5d50", "#6b4f3a", "#4f6b3a", "#3a4f6b", "#5b3a5a", "#55524a", "#3d4a47", "#6b3a3a"];
@@ -574,11 +927,13 @@ function summaryText(list) {
   list.filter(a => a.type !== "ordering").forEach((a, i) => {
     lines.push(`[${i + 1}] ${a.type.toUpperCase()} · ${a.task} · ${a.prompt || a.itemId}`);
     if (a.type === "writing") { a.drafts.forEach((d, j) => lines.push(`Draft ${j + 1} (${zhCount(d)} 字): ${d}`)); lines.push("Checker: " + (a.checks || []).join(" | ")); lines.push("Self-check ticked: " + (a.self || []).filter(Boolean).length + "/5"); }
-    if (a.type === "speaking") { lines.push(`Takes: ${a.takes.length} (${a.takes.map(t => t.dur + "s").join(", ")})`); if (a.transcript) lines.push("Dictated transcript: " + a.transcript); if (a.keyPoints) lines.push("Key points: " + a.keyPoints); }
+    if (a.type === "speaking") { lines.push(`Takes: ${a.takes.length} (${a.takes.map(t => t.dur + "s").join(", ")})`); if (a.notes) lines.push("Prep notes: " + a.notes); if (a.transcript) lines.push("Dictated transcript: " + a.transcript); if (a.keyPoints) lines.push("Key points: " + a.keyPoints); }
+    if (a.type === "mock") { lines.push(a.complete ? "Complete run, exam order." : "Stopped early."); a.steps.forEach(s => lines.push(`- ${s.label}: ${s.prompt}${s.digits ? " " + s.digits : ""} · ${s.dur}s of ${s.ans}s${s.cut ? " (cut off at the limit)" : ""}${s.pauses ? ` · ${s.pauses} pause(s) over 5 s` : ""}${s.blobId ? "" : " · no recording"}${s.notes && s.notes.trim() ? " · typed prep: " + s.notes.replace(/\s+/g, " ") : ""}`)); }
+    if (a.type === "drill") { lines.push(`Score ${a.score}/${a.max}.`); if (a.misses.length) lines.push("Missed: " + a.misses.map(m => `${m.q} → ${m.ans}${m.got ? " (I put " + m.got + ")" : ""}`).join(" | ")); }
     lines.push("");
   });
   const ord = list.filter(a => a.type === "ordering"); if (ord.length) lines.push(`Ordering: ${ord.length} passages, ${ord.reduce((s, a) => s + a.score, 0)}/${ord.reduce((s, a) => s + a.max, 0)} links correct.`);
-  lines.push("", "Please mark each writing draft against the HSK 3.0 rubric, list my 3 most common grammar errors, and comment on the speaking transcripts (recordings are in the file).");
+  lines.push("", "Please mark each writing draft against the HSK 3.0 rubric, list my 3 most common grammar errors, and comment on the speaking transcripts and mock recordings (recordings are in the file).");
   return lines.join("\n");
 }
 async function buildFile(list, name, withKV) {
@@ -623,7 +978,7 @@ function vExport() {
     <h1>Saved on this iPad</h1><p class="lede">${ATT.length} attempts · ${recs} recordings · ${(size / 1048576).toFixed(1)} MB. Everything stays here until you export, even with no internet.</p>
     <div class="ex-actions"><button class="ex-act press" data-act="backup"><b>Back up to Files</b><span>Works offline. One file with everything, in case Safari clears the app. ${lb ? "Last: " + new Date(lb).toLocaleString("en", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "No backup yet."}</span></button>
      <button class="ex-act primary press" data-act="export" ${list.length ? "" : "disabled"}><b>Export for Claude · ${list.length} new</b><span>Makes the file now (works offline). Send it to Claude when you're back online.</span></button></div>
-    ${list.length ? Object.entries(byDay).map(([d, items]) => `<div class="h" style="margin-top:20px">${d}</div>${items.map(a => `<div class="ex-row"><span class="k">${a.type.toUpperCase()}</span><span class="t han">${esc(((a.prompt || a.title || a.itemId) + "").slice(0, 34))}${((a.prompt || a.title || "") + "").length > 34 ? "…" : ""}<span>${a.type === "writing" ? a.drafts.length + " draft(s) · " + zhCount(a.drafts[a.drafts.length - 1]) + " 字" : a.type === "speaking" ? a.takes.length + " take(s)" + (a.keyPoints ? " · " + a.keyPoints + " key points" : "") : a.score + "/" + a.max + " · " + a.task}</span></span><span class="r">${(a.takes || []).reduce((x, t) => x + (t.size || 0), 0) ? ((a.takes.reduce((x, t) => x + (t.size || 0), 0)) / 1048576).toFixed(1) + " MB" : ""}</span></div>`).join("")}`).join("") : `<p class="muted">Nothing waiting. Attempts appear here as soon as you finish them.</p>`}
+    ${list.length ? Object.entries(byDay).map(([d, items]) => `<div class="h" style="margin-top:20px">${d}</div>${items.map(a => `<div class="ex-row"><span class="k">${a.type.toUpperCase()}</span><span class="t han">${esc(((a.prompt || a.title || a.itemId) + "").slice(0, 34))}${((a.prompt || a.title || "") + "").length > 34 ? "…" : ""}<span>${a.type === "writing" ? a.drafts.length + " draft(s) · " + zhCount(a.drafts[a.drafts.length - 1]) + " 字" : a.type === "speaking" ? a.takes.length + " take(s)" + (a.keyPoints ? " · " + a.keyPoints + " key points" : "") : a.type === "mock" ? a.takes.filter(t => t.blobId).length + " recordings · " + (a.complete ? "complete" : "stopped early") : a.score + "/" + a.max + " · " + a.task}</span></span><span class="r">${(a.takes || []).reduce((x, t) => x + (t.size || 0), 0) ? ((a.takes.reduce((x, t) => x + (t.size || 0), 0)) / 1048576).toFixed(1) + " MB" : ""}</span></div>`).join("")}`).join("") : `<p class="muted">Nothing waiting. Attempts appear here as soon as you finish them.</p>`}
     <div class="chips" style="margin-top:22px"><button class="chip press" data-act="summary">Show text summary</button><label class="chip press" style="cursor:pointer">Restore from a backup<input type="file" id="importf" accept="application/json,.json" hidden></label></div>
   </div></main>`;
 }
@@ -643,7 +998,7 @@ function vSetup() {
     <div class="chips">${[["auto", "Auto (follow iPad)"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => `<button class="chip press" aria-pressed="${themeNow() === k}" data-act="theme" data-t="${k}">${l}</button>`).join("")}</div>
     <div class="h" style="margin-top:26px">Speech speed</div>
     <div class="chips">${[0.8, 0.9, 1].map(r => `<button class="chip press" aria-pressed="${kv("rate", 0.9) === r}" data-act="rate" data-r="${r}">${r}×</button>`).join("")}</div>
-    <p class="muted small" style="margin-top:26px">Timings: HSK 5 speaking uses the official 3.0 sample (retell 1:30; pictures 3:00 + 2:00; opinion 3:30 + 2:30). HSK 4 timings are placeholders until checked. Voice: Fish Audio, generated in advance. Dictionary: CC-CEDICT (CC BY-SA 4.0). HSK 3.0 lists: drkameleon/complete-hsk-vocabulary.</p>
+    <p class="muted small" style="margin-top:26px">Speaking timings from the official HSK 3.0 samples. HSKK 4: retell 0:40; picture 3:00 + 2:00; questions 3:30 + 2:00. HSKK 5: retell 1:30; picture 3:00 + 2:00; questions 3:30 + 2:30. Voice: Fish Audio, generated in advance. Dictionary: CC-CEDICT (CC BY-SA 4.0). HSK 3.0 lists: drkameleon/complete-hsk-vocabulary.</p>
   </div></main>`;
 }
 after.setup = async () => {
@@ -706,19 +1061,40 @@ document.addEventListener("click", async e => {
     case "wself": { const i = +d.i; S.w.self[i] = !S.w.self[i]; el.querySelector(".tick").classList.toggle("on", S.w.self[i]); const a = await DB.get("attempts", S.w.attemptId); if (a) { a.self = S.w.self; DB.put("attempts", a); } break; }
     case "wagain": closeSheet(); S.w.draft1 = S.w.text; S.w.text = ""; render(); window.scrollTo(0, 0); break;
     /* speaking */
-    case "sptask": openSheet(`<h2>Speaking task</h2><p class="muted" style="margin:0 0 6px">HSK 5 timings come from the official 3.0 sample. HSK 4 timings still need checking.</p><div class="list">${SP_TASKS.map(([k, a, b]) => `<button data-act="spset" data-task="${k}"><span><b>${a}</b> · ${b}</span><span class="min">${SP_TIME[k][0] ? "prep " + fmt(SP_TIME[k][0]) + " · " : ""}answer ${fmt(SP_TIME[k][1])}</span></button>`).join("")}</div>`); break;
+    case "sptask": openSheet(`<h2>Speaking task</h2><p class="muted" style="margin:0 0 6px">Timings from the official HSK 3.0 speaking samples. For the whole test in order, use <a href="#mock">Full mock</a>.</p><div class="list">${SP_TASKS.map(([k, a, b]) => `<button data-act="spset" data-task="${k}"><span><b>${a}</b> · ${b}</span><span class="min">${SP_TIME[k][0] ? "prep " + fmt(SP_TIME[k][0]) + " · " : ""}answer ${fmt(SP_TIME[k][1])}</span></button>`).join("")}</div>`); break;
     case "spset": kvSet("spTask", d.task); closeSheet(); stopTick(); await stopRecording(true); player.pause(); newSpeak(d.task); render(); break;
     case "spplay": el.textContent = "Playing…"; playSrc(S.sp.item.audio, () => { if (S.sp.phase === "listen") spBeginAnswer(); }); markDone("sh"); break;
     case "spq": playSrc(S.sp.item.audio); break;
     case "spanswer": spBeginAnswer(); break;
     case "spstop": spFinish(); break;
-    case "spagain": { const sp = S.sp; player.pause(); if (sp.kind === "repeat" || sp.kind === "retell") { sp.phase = "listen"; render(); } else spBeginPrep(); break; }
+    case "spagain": { const sp = S.sp; player.pause(); if (sp.kind === "retell") { sp.phase = "listen"; render(); } else spBeginPrep(); break; }
     case "spreveal": S.sp.reveal = !S.sp.reveal; render(); break;
     case "spmodel": playSrc(S.sp.item.modelAudio); break;
     case "spplaytake": playTake(+d.n); break;
     case "spboth": { const ts = S.sp.takes.filter(t => t.blobId).slice(-2); playTake(ts[0].n, () => playTake(ts[1].n)); break; }
     case "spself": { const i = +d.i; S.sp.self[i] = !S.sp.self[i]; el.querySelector(".tick").classList.toggle("on", S.sp.self[i]); spSave(); break; }
     case "spnext": { stopTick(); player.pause(); const items = spItems(S.sp.task); newSpeak(S.sp.task, (S.sp.idx + 1) % items.length); render(); window.scrollTo(0, 0); break; }
+    /* mock */
+    case "mstart": S.mockView = null; player.pause(); mockStart(+d.l); window.scrollTo(0, 0); break;
+    case "mplay": if (M) { M.needTap = false; render(); mockPlay(M.steps[M.i].item.audio, () => { if (M && M.phase === "listen") mockAnswer(); }); } break;
+    case "mq": if (M) mockPlay(M.steps[M.i].item.audio, null, true); break;
+    case "manswer": if (M && (M.phase === "listen" || M.phase === "prep")) mockAnswer(); break;
+    case "mdone": if (M && M.phase === "answer") mockFinish(false); break;
+    case "mquit": if (M && confirm("Quit the mock? Finished answers stay saved.")) { mockAbort(); render(); } break;
+    case "mview": S.mockView = d.id; render(); window.scrollTo(0, 0); break;
+    case "mhome": S.mockView = null; player.pause(); render(); break;
+    case "mplayone": document.querySelectorAll(".mrow.on").forEach(x => x.classList.remove("on")); playBlob(d.b); break;
+    case "mplayall": { const a = ATT.find(x => x.id === d.id); if (a) mockPlayAll(a); break; }
+    /* drill */
+    case "dcat": kvSet("drillCat", d.c); render(); break;
+    case "dstart": drillStart(kv("drillCat", "mix")); window.scrollTo(0, 0); break;
+    case "dpick": drillAnswer(d.o); break;
+    case "dbuild": S.dr.cur.built.push(+d.k); render(); break;
+    case "dunbuild": S.dr.cur.built.splice(+d.j, 1); render(); break;
+    case "dcheck": { const c = S.dr.cur; if (c.it.cat === "type") { const v = ($("#dtype") || {}).value || ""; if (!normZh(v)) { toast("Type the word first"); break; } drillAnswer(v); } else drillAnswer(c.built.map(k => c.it.pieces[k]).join("")); break; }
+    case "dskip": drillAnswer(""); break;
+    case "dnext": drillNext(); window.scrollTo(0, 0); break;
+    case "dstop": drillEnd(); break;
     case "rate": kvSet("rate", +d.r); player.playbackRate = +d.r; render(); break;
     /* reading */
     case "book": S.book = d.id; S.sel = null; $("#pop").classList.remove("on"); markDone("rd"); render(); window.scrollTo(0, 0); break;
@@ -747,8 +1123,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet()
   try {
     await DB.open(); await kvLoad();
     if (!kv("tripStart")) kvSet("tripStart", dayKey());
-    const [speaking, ordering, writing, reading, picsets, notes] = await Promise.all(["speaking", "ordering", "writing", "reading", "picsets", "notes"].map(n => loadJSON("content/" + n + ".json")));
-    Object.assign(C, { speaking, ordering, writing, reading, picsets, notes });
+    const [speaking, ordering, writing, reading, picsets, notes, drill] = await Promise.all(["speaking", "ordering", "writing", "reading", "picsets", "notes", "drill"].map(n => loadJSON("content/" + n + ".json")));
+    Object.assign(C, { speaking, ordering, writing, reading, picsets, notes, drill });
     loadJSON("content/levels.json").then(l => { LEVELS = l; }).catch(() => { });
     await refreshAttempts();
     render();
@@ -763,13 +1139,13 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet()
       let reloading = false;
       navigator.serviceWorker.addEventListener("controllerchange", () => {
         if (reloading) return; reloading = true;
-        if (rec) { toast("Update ready. It will load next time you open the app."); return; }
+        if (rec || M) { toast("Update ready. It will load next time you open the app."); return; }
         toast("Updating to the latest version…"); setTimeout(() => location.reload(), 600);
       });
       reg.update().catch(() => { });
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => { }); });
-      navigator.serviceWorker.addEventListener("message", ev => { if (ev.data && ev.data.type === "cached") { CACHED = ev.data.count; render(); } });
-      CACHED = await cachedCount(); if (route() !== "speak" || !S.sp || S.sp.phase !== "answer") render();
+      navigator.serviceWorker.addEventListener("message", ev => { if (ev.data && ev.data.type === "cached") { CACHED = ev.data.count; if (!M) render(); } });
+      CACHED = await cachedCount(); if ((route() !== "speak" || !S.sp || S.sp.phase !== "answer") && !M && !(S.dr && !S.dr.done)) render();
     } catch (e) { CACHED = 0; }
   }
 })();
